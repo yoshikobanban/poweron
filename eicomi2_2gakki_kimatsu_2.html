@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英コミュII 2学期期末 書いて覚えるPRO</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --main: #0D9488; --main-light: #F0FDFA; --main-mid: #99F6E4;
+  --green: #16A34A; --green-light: #F0FDF4;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --orange: #EA580C; --orange-light: #FFF7ED;
+  --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-400: #9CA3AF;
+  --gray-600: #4B5563; --gray-800: #1F2937; --gray-900: #111827;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif; background: #ECFDF8; min-height: 100vh; padding: 16px; color: var(--gray-900); }
+.container { max-width: 640px; margin: 0 auto; }
+.card { background: white; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.header { padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.header-title { font-size: 17px; font-weight: 700; color: var(--main); }
+.header-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.score-badge { background: var(--main); color: white; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; display: none; }
+.sec-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.sec-tab { min-width: 0; padding: 8px 2px; border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sec-tab small { display: block; font-size: 10px; font-weight: 400; color: var(--gray-400); margin-top: 2px; }
+.sec-tab.active { background: var(--main); color: white; border-color: var(--main); }
+.sec-tab.active small { color: #CCFBF1; }
+.tts-bar { padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: var(--gray-600); display: flex; flex-direction: column; gap: 8px; }
+.tts-row { display: flex; align-items: center; gap: 10px; }
+.tts-bar select { flex: 1; min-width: 0; padding: 6px 8px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; background: white; }
+.tts-bar input[type=range] { flex: 1; }
+.tts-bar label { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.mode-screen { display: none; } .mode-screen.show { display: block; }
+.mode-card { padding: 16px 18px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; border: 2px solid transparent; display: flex; gap: 14px; align-items: flex-start; }
+.mode-card:hover { border-color: var(--main); transform: translateY(-2px); }
+.mode-card.main-mode { border-color: var(--orange); }
+.mode-icon { font-size: 28px; line-height: 1; }
+.mode-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.mode-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.mode-count { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+.mode-count.orange { background: var(--orange-light); color: var(--orange); }
+.mode-count.empty { background: var(--gray-100); color: var(--gray-400); }
+.reco { display: inline-block; background: var(--orange); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.star { display: inline-block; background: var(--red); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.quiz-area { display: none; }
+.progress-wrap { padding: 12px 18px; margin-bottom: 12px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-600); margin-bottom: 8px; }
+.progress-bar { background: var(--gray-200); border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-fill { background: var(--main); height: 8px; border-radius: 4px; transition: width 0.4s ease; }
+.question-card { padding: 20px; margin-bottom: 12px; }
+.q-tag { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.q-tag.star-tag { background: var(--red-light); color: var(--red); margin-left: 4px; }
+.q-ja { font-size: 15px; color: var(--gray-800); padding: 10px 12px; background: var(--gray-50); border-radius: var(--radius-sm); line-height: 1.7; }
+.q-big { font-size: 20px; font-weight: 700; line-height: 1.6; padding: 6px 0 2px; }
+.q-note { font-size: 13px; color: var(--main); margin-top: 8px; line-height: 1.6; }
+.mushi { font-size: 18px; line-height: 2.4; margin-top: 14px; }
+.mushi input { font-family: 'Courier New', monospace; font-size: 17px; padding: 3px 6px; border: none; border-bottom: 3px solid var(--main); background: var(--main-light); border-radius: 4px 4px 0 0; outline: none; color: var(--gray-900); }
+.mushi input:focus { background: #CCFBF1; }
+.mushi input.ok { border-bottom-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+.mushi input.ng { border-bottom-color: var(--red); background: var(--red-light); color: var(--red); text-decoration: line-through; }
+.fix { color: var(--green); font-weight: 700; font-size: 15px; margin: 0 2px; }
+.hint-len { font-size: 11px; color: var(--gray-400); vertical-align: super; margin-left: 1px; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.choice-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 16px; color: var(--gray-800); cursor: pointer; text-align: left; width: 100%; }
+.choice-btn:hover:not(:disabled) { border-color: var(--main); background: var(--main-light); }
+.choice-btn:disabled { cursor: default; }
+.choice-label { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100); font-weight: 700; font-size: 13px; color: var(--gray-600); flex-shrink: 0; }
+.choice-btn.correct { border-color: var(--green); background: var(--green-light); }
+.choice-btn.correct .choice-label { background: var(--green); color: white; }
+.choice-btn.wrong { border-color: var(--red); background: var(--red-light); }
+.choice-btn.wrong .choice-label { background: var(--red); color: white; }
+.write-in { width: 100%; margin-top: 14px; padding: 12px; font-family: 'Courier New', monospace; font-size: 17px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); outline: none; line-height: 1.6; resize: vertical; }
+.write-in:focus { border-color: var(--main); }
+textarea.write-in { min-height: 96px; }
+.rearrange-target { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 12px; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); margin-top: 14px; align-items: flex-start; }
+.rearrange-target.filled { border-style: solid; background: var(--orange-light); border-color: var(--orange); }
+.rearrange-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.word-chip { padding: 9px 13px; background: white; border: 2px solid var(--gray-200); border-radius: 20px; font-size: 16px; font-family: inherit; cursor: pointer; color: var(--gray-800); }
+.word-chip:hover:not(:disabled) { border-color: var(--orange); }
+.word-chip.in-target { background: var(--orange); color: white; border-color: var(--orange); }
+.word-chip.ok { background: var(--green); border-color: var(--green); color: white; }
+.word-chip.ng { background: var(--red); border-color: var(--red); color: white; }
+.word-chip:disabled { cursor: default; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.action-btn { flex: 1; padding: 10px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--gray-600); cursor: pointer; }
+.check-btn { width: 100%; margin-top: 12px; padding: 13px; background: var(--orange); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+.explanation { display: none; margin-top: 14px; padding: 14px; background: #F3FBFA; border-left: 4px solid var(--main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.explanation.show { display: block; }
+.ex-correct { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.ex-correct.wrong-flag { color: var(--red); }
+.ex-text { font-size: 15px; color: var(--gray-800); line-height: 1.8; }
+.ex-label { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+.diff-line { font-family: 'Courier New', monospace; font-size: 15px; line-height: 1.9; margin-top: 4px; word-break: break-word; }
+.d-ok { color: var(--gray-800); }
+.d-bad { color: var(--red); text-decoration: line-through; font-weight: 700; }
+.d-miss { color: white; background: var(--orange); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.d-good { color: var(--green); font-weight: 700; }
+.speak-btn { border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: 20px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.next-btn { display: none; width: 100%; margin-top: 12px; padding: 14px; background: var(--main); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.next-btn.show { display: block; }
+.back-link { text-align: center; margin-top: 14px; }
+.back-link a { color: var(--gray-400); font-size: 13px; cursor: pointer; text-decoration: underline; }
+.result { display: none; padding: 26px 20px; text-align: center; }
+.result-score { font-size: 44px; font-weight: 700; color: var(--main); }
+.result-msg { font-size: 15px; color: var(--gray-600); margin: 10px 0 18px; line-height: 1.7; }
+.note-card { padding: 12px 16px; margin-top: 4px; font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card header">
+    <div style="flex:1">
+      <div class="header-title">英コミュII 2学期期末 書いて覚えるPRO</div>
+      <div class="header-sub">Lesson 6 Part 2 〜 Lesson 7 Part 1</div>
+    </div>
+    <div class="score-badge" id="scoreBadge">0点</div>
+  </div>
+
+  <div class="sec-tabs" id="secTabs"></div>
+
+  <div class="card tts-bar">
+    <div class="tts-row">
+      <span style="white-space:nowrap">🔊 声</span>
+      <select id="voiceSel" onchange="setVoice(this.value)"><option>読み込み中…</option></select>
+    </div>
+    <div class="tts-row">
+      <span style="white-space:nowrap">速度</span>
+      <input type="range" id="speedRange" min="0.5" max="1.3" step="0.1" value="0.8" oninput="setSpeed(this.value)">
+      <span id="speedVal">0.8x</span>
+      <label><input type="checkbox" id="autoSpeak" checked>答えを自動で読む</label>
+    </div>
+  </div>
+
+  <div class="mode-screen show" id="modeScreen">
+    <div class="card mode-card main-mode" onclick="startMode('mushi')">
+      <div class="mode-icon">🐛</div>
+      <div>
+        <div class="mode-title">虫食いつづり<span class="reco">いちばん大事</span></div>
+        <div class="mode-desc">先生の「虫食い音読」と同じ形。頭文字と文字数をヒントに、本文の単語を<b>つづりまで</b>書きます。1文字でも違えば×。</div>
+        <span class="mode-count orange" id="cnt-mushi"></span>
+      </div>
+    </div>
+    <div class="card mode-card" onclick="startMode('mc')">
+      <div class="mode-icon">📝</div>
+      <div>
+        <div class="mode-title">単語・熟語 4択</div>
+        <div class="mode-desc">日本語を見て英語を選ぶウォーミングアップ。選べるようになったら「書く」へ。</div>
+        <span class="mode-count" id="cnt-mc"></span>
+      </div>
+    </div>
+    <div class="card mode-card" onclick="startMode('vw')">
+      <div class="mode-icon">✏️</div>
+      <div>
+        <div class="mode-title">単語・熟語 書く</div>
+        <div class="mode-desc">4択と同じ問題を、選択肢なしで英語を入力して答えます。</div>
+        <span class="mode-count" id="cnt-vw"></span>
+      </div>
+    </div>
+    <div class="card mode-card" onclick="startMode('re')">
+      <div class="mode-icon">🔀</div>
+      <div>
+        <div class="mode-title">本文の並べ替え</div>
+        <div class="mode-desc">本文の文を語句のカードで組み立てます。<span class="star">テストに絶対出す</span>の文も入っています。</div>
+        <span class="mode-count" id="cnt-re"></span>
+      </div>
+    </div>
+    <div class="card mode-card" onclick="startMode('full')">
+      <div class="mode-icon">🖊️</div>
+      <div>
+        <div class="mode-title">大事な文を全部書く</div>
+        <div class="mode-desc">「テストに絶対出す」文と文法ポイントの文を、日本語を見て英文まるごと入力。抜けた語はオレンジで表示します。</div>
+        <span class="mode-count" id="cnt-full"></span>
+      </div>
+    </div>
+    <div class="card mode-card" onclick="startMode('wrong')">
+      <div class="mode-icon">🔁</div>
+      <div>
+        <div class="mode-title">苦手復習</div>
+        <div class="mode-desc">これまでに間違えた問題だけ。正解すると苦手リストから消えます。</div>
+        <span class="mode-count" id="cnt-wrong"></span>
+      </div>
+    </div>
+    <div class="card note-card">Lesson 7は先生の冊子がまだ配られていないので、虫食いの単語は教科書の新出語で作っています。冊子が配られたら入れ替えます。</div>
+  </div>
+
+  <div class="quiz-area" id="quizArea">
+    <div class="card progress-wrap">
+      <div class="progress-info"><span id="progText"></span><span id="progScore"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <div class="card question-card" id="qCard"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">次へ →</button>
+    <div class="card result" id="result"></div>
+    <div class="back-link"><a onclick="backToMenu()">← メニューに戻る</a></div>
+  </div>
+
+</div>
+
+<script>
+// ===== データ =====
+// [ ] で囲んだ語＝虫食い（つづり）問題。key: 'star'=先生の「テストに絶対出す」, 'g'=文法ポイント
+const PARTS = [
+ { id:'6-2', name:'L6-2', sub:'北里柴三郎', sents:[
+  {en:'Three [historical] figures have been selected for the new designs.', ja:'新しいデザインには3人の歴史的人物が選ばれました。'},
+  {en:'All of them spent time abroad, learned about foreign cultures, and gained the latest knowledge at that time.', ja:'彼らのすべてが海外で時を過ごし、外国文化について学び、そして当時の最新の知識を得ました。'},
+  {en:'They became pioneers in their fields in Japan and used their experiences to help create a modern [nation].', ja:'彼らは日本の彼らの分野における先駆者となり、近代国家を創り出す手助けをするために、彼らの経験を利用しました。'},
+  {en:'Kitasato Shibasaburo is known as the father of modern medicine in Japan.', ja:'北里柴三郎は日本の近代医学の創始者として知られています。'},
+  {en:'He saw many people die from [infectious] [diseases].', ja:'彼は多くの人が感染症で死ぬのを見ました。', key:'g', note:'see＋人＋動詞の原形「人が～するのを見る」'},
+  {en:'He thought it possible that doctors could prevent such diseases.', ja:'彼は医師がこのような病気を防ぐことは可能だと思いました。', key:'g', note:'形式目的語 it ＝ that 以下'},
+  {en:'He studied in Germany and developed a way to save patients from [tetanus] and [diphtheria].', ja:'彼はドイツで研究し、患者を破傷風やジフテリアから救う方法を発展させました。'},
+  {en:'[Prestigious] universities abroad offered him a [position], but he returned to Japan to [devote] his life to the country.', ja:'海外の名門大学が彼に地位を提供しましたが、彼は日本に戻り、生涯を自国に捧げました。'}
+ ], vocab:[
+  ['歴史的な','historical'],['国、国家','nation'],['感染性の','infectious'],['病気','disease'],['破傷風','tetanus'],['ジフテリア','diphtheria'],
+  ['名声のある、有名な','prestigious'],['地位','position'],['～を（…に）捧げる','devote'],['当時は','at that time'],['～として知られている','be known as'],['～の創始者、～の父','the father of'],['外国で、海外で','abroad']
+ ]},
+ { id:'6-3', name:'L6-3', sub:'津田梅子・渋沢栄一', sents:[
+  {en:'Tsuda Umeko is known as a pioneer of [female] education in Japan.', ja:'津田梅子は日本の女子教育の先駆者として知られています。'},
+  {en:'At the age of six, she was selected to study in the United States.', ja:'6歳のとき、彼女はアメリカ合衆国で勉強するよう選ばれました。'},
+  {en:'Eleven years later, she returned to Japan.', ja:'11年後、彼女は日本に戻りました。'},
+  {en:'Soon, she found Japanese women had few [opportunities] in education or jobs.', ja:'じきに、彼女は日本人女性には教育や職業の機会がほとんどないことに気づきました。', key:'star'},
+  {en:'She felt it necessary to improve their [social] [status].', ja:'彼女は彼女たちの社会的地位を向上させることが必要だと感じました。', key:'star', note:'形式目的語 it ＝ to 以下'},
+  {en:'In 1900, she founded a school that later became one of the first universities for women in Japan.', ja:'1900年、彼女は学校を設立し、それはのちに日本で最初の女子大学のひとつとなりました。'},
+  {en:'Shibusawa Eiichi is [regarded] as the father of Japanese [capitalism].', ja:'渋沢栄一は日本の資本主義の創始者と見なされています。'},
+  {en:'He went to [Paris] for the 1867 [World] [Exhibition] and visited several [European] countries.', ja:'彼は1867年の万国博覧会のためにパリへ行き、ヨーロッパのいくつかの国を訪れました。'},
+  {en:'He learned about [Western] social and economic systems there.', ja:'彼はそこで西洋の社会と経済体系について学びました。'},
+  {en:'After returning to Japan, he helped create the first bank and hundreds of leading companies.', ja:'日本に戻った後、彼は最初の銀行と何百というトップ企業を作る手助けをしました。'},
+  {en:'He also supported education, international relationships, and public [welfare].', ja:'彼はまた、教育と国際関係と公共の福祉も支援しました。'}
+ ], vocab:[
+  ['女性の','female'],['機会','opportunity'],['社会的な','social'],['地位','status'],['～を（…と）みなす','regard'],['資本主義','capitalism'],
+  ['万国博覧会','World Exhibition'],['ヨーロッパの','European'],['西洋の','Western'],['福祉','welfare'],['～歳のときに','at the age of'],
+  ['～とみなされている','be regarded as'],['何百もの～','hundreds of'],['～を設立する','found'],['～の先駆者','a pioneer of']
+ ]},
+ { id:'6-4', name:'L6-4', sub:'キャッシュレス', sents:[
+  {en:'[Pushing] a [Cashless] Society Forward', ja:'（タイトル）キャッシュレス社会を推し進める'},
+  {en:'[Redesigning] banknotes may encourage Japan to go cashless faster.', ja:'紙幣のデザインを変えることは、日本にキャッシュレス化を早めるよう促すかもしれません。'},
+  {en:'It costs companies a lot of money to [adjust] equipment to use new banknotes.', ja:'新紙幣を使用するための機器を調整するのに、企業には多くのお金がかかります。', key:'g', note:'It costs 人＋お金＋to ～「～するのに（人に）お金がかかる」'},
+  {en:'Moreover, the [working] population is decreasing because of the low [birthrate] in Japan.', ja:'そのうえ、日本では出生率の低下のために労働人口が減少してきています。'},
+  {en:'A cashless system saves a lot of work by making [transactions] easier.', ja:'キャッシュレスシステムは取引を簡単にすることで、多くの仕事を省きます。'},
+  {en:'It also makes it convenient for foreign tourists to visit Japan, since they don\'t need to exchange [currencies].', ja:'それはまた、外国人旅行者が日本を訪れるのを便利にします。彼らは通貨を両替する必要がないからです。', key:'g', note:'形式目的語 it ＝ to 以下（make it ～ for 人 to …）'},
+  {en:'Some countries stopped issuing their largest banknotes to go cashless.', ja:'キャッシュレス化するために、最大額の紙幣を発行するのをやめた国もあります。'},
+  {en:'Maybe Japan should have [abolished] the ¥10,000 banknote.', ja:'おそらく日本は1万円札を廃止するべきだったでしょう。', key:'g', note:'should have＋過去分詞「～すべきだったのに」'},
+  {en:'If there were no ¥10,000 banknotes, it would be much easier to carry one card or one smartphone instead of many small banknotes.', ja:'1万円札がなければ、たくさんの少額紙幣の代わりに、カード1枚やスマートフォン1台を持ち歩くほうがずっと簡単でしょう。', key:'g', note:'仮定法過去：If＋過去形, would＋動詞の原形'}
+ ], vocab:[
+  ['～を押す、推し進める','push'],['キャッシュレスの','cashless'],['～を再設計する','redesign'],['～を調整する','adjust'],['労働の、働いている','working'],['出生率','birthrate'],
+  ['取引','transaction'],['通貨','currency'],['～を廃止する','abolish'],['さらに、そのうえ','moreover'],['～の代わりに','instead of'],['～のために、～が原因で','because of'],['紙幣','banknote']
+ ]},
+ { id:'7-1', name:'L7-1', sub:'警告標識の色', sents:[
+  {en:'Have you ever noticed that red and yellow are often used for [warning] signs?', ja:'赤と黄色が警告標識によく使われていることに気づいたことがありますか。'},
+  {en:'[Vivid] and warm colors are chosen because they catch people\'s attention.', ja:'鮮やかで暖かい色は、人々の注意を引くので選ばれます。'},
+  {en:'They help people notice signs whose messages should be understood [immediately].', ja:'それらは、メッセージがすぐに理解されるべき標識に人々が気づくのを助けます。', key:'g', note:'help＋人＋動詞の原形／関係代名詞 whose（signs の messages）'},
+  {en:'Besides the choice of colors, the contrast of colors plays an important role in [conveying] messages clearly and quickly.', ja:'色の選択に加えて、色のコントラストは、メッセージをはっきりとすばやく伝えるのに重要な役割を果たします。'},
+  {en:'For example, emergency exit signs show a picture of a green figure on a white [background].', ja:'例えば、非常口の標識は白い背景に緑色の人の絵を示しています。'},
+  {en:'The contrast between green and white parts helps us [distinguish] the figure clearly from its background even in [smoke] or fire.', ja:'緑と白の部分のコントラストは、煙や火の中でも、私たちがその人の姿を背景とはっきり区別するのを助けます。', key:'g', note:'distinguish A from B「AをBと区別する」'}
+ ], vocab:[
+  ['警告','warning'],['鮮やかな','vivid'],['すぐに、ただちに','immediately'],['～を伝える','convey'],['背景','background'],['～を区別する','distinguish'],['煙','smoke'],
+  ['人の注意を引く','catch people\'s attention'],['～において役割を果たす','play a role in'],['AをBと区別する','distinguish A from B'],['～に加えて','besides'],['例えば','for example']
+ ]}
+];
+
+// ===== 問題の組み立て =====
+const plain = s => s.replace(/[\[\]]/g,'');
+const ITEMS = [];
+PARTS.forEach(p => {
+  p.sents.forEach((s,i) => {
+    const id = p.id+'-s'+i;
+    if (/\[/.test(s.en)) ITEMS.push({type:'mushi', id:'mu'+id, part:p.id, s});
+    if (s.en.split(' ').length >= 4 && !s.en.startsWith('[Pushing')) ITEMS.push({type:'re', id:'re'+id, part:p.id, s});
+    if (s.key) ITEMS.push({type:'full', id:'fu'+id, part:p.id, s});
+  });
+  p.vocab.forEach((v,i) => {
+    ITEMS.push({type:'mc', id:'mc'+p.id+'-'+i, part:p.id, v});
+    ITEMS.push({type:'vw', id:'vw'+p.id+'-'+i, part:p.id, v});
+  });
+});
+const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+
+// ===== 状態 =====
+let sec = 'all', mode = null, queue = [], qi = 0, score = 0, answered = false, cur = null;
+const STORE = 'eicomi2_kimatsu_wrong';
+function loadWrong(){ try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch(e){ return []; } }
+function saveWrong(a){ try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} }
+function addWrong(id){ const a = loadWrong(); if (!a.includes(id)) { a.push(id); saveWrong(a); } }
+function removeWrong(id){ saveWrong(loadWrong().filter(x=>x!==id)); }
+
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inSec(it){ return sec==='all' || it.part===sec; }
+
+// ===== タブ・メニュー =====
+function renderTabs(){
+  const tabs = [{id:'all',name:'全範囲',sub:'6-2〜7-1'}].concat(PARTS.map(p=>({id:p.id,name:p.name,sub:p.sub})));
+  document.getElementById('secTabs').innerHTML = tabs.map(t =>
+    `<button class="sec-tab ${t.id===sec?'active':''}" onclick="setSec('${t.id}')">${t.name}<small>${t.sub}</small></button>`).join('');
+}
+function setSec(s){ sec = s; renderTabs(); updateCounts(); }
+function updateCounts(){
+  ['mushi','mc','vw','re','full'].forEach(m => {
+    const n = ITEMS.filter(it=>it.type===m && inSec(it)).length;
+    document.getElementById('cnt-'+m).textContent = n+'問';
+  });
+  const w = loadWrong().filter(id=>byId[id] && inSec(byId[id])).length;
+  const el = document.getElementById('cnt-wrong');
+  el.textContent = w ? w+'問' : 'まだありません';
+  el.className = 'mode-count ' + (w ? 'orange' : 'empty');
+}
+
+function startMode(m){
+  let list;
+  if (m==='wrong') list = loadWrong().map(id=>byId[id]).filter(it=>it && inSec(it));
+  else list = ITEMS.filter(it=>it.type===m && inSec(it));
+  if (!list.length) { alertBox('この範囲には、まだ問題がありません。'); return; }
+  mode = m; queue = shuffle(list); qi = 0; score = 0; mcTally = [0,0,0,0];
+  document.getElementById('modeScreen').classList.remove('show');
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('qCard').style.display = 'block';
+  showQ();
+}
+function alertBox(msg){ const el = document.getElementById('cnt-wrong'); el.textContent = msg; }
+function backToMenu(){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('modeScreen').classList.add('show');
+  document.getElementById('scoreBadge').style.display = 'none';
+  updateCounts();
+}
+
+function updateProgress(){
+  document.getElementById('progText').textContent = `${qi+1} / ${queue.length}問`;
+  document.getElementById('progScore').textContent = `正解 ${score}`;
+  document.getElementById('progFill').style.width = (qi/queue.length*100)+'%';
+  const b = document.getElementById('scoreBadge'); b.style.display='block'; b.textContent = score+'点';
+}
+
+const TAGNAME = {mushi:'🐛 虫食いつづり', mc:'📝 4択', vw:'✏️ 書く', re:'🔀 並べ替え', full:'🖊️ 全部書く'};
+function tagHtml(it){
+  let h = `<span class="q-tag">${it.part.replace('-',' Part ')}　${TAGNAME[it.type]}</span>`;
+  if (it.s && it.s.key==='star') h += `<span class="q-tag star-tag">★テストに絶対出す</span>`;
+  return h;
+}
+
+function showQ(){
+  answered = false; cur = queue[qi];
+  document.getElementById('nextBtn').classList.remove('show');
+  updateProgress();
+  ({mushi:showMushi, mc:showMC, vw:showVW, re:showRE, full:showFull})[cur.type]();
+}
+
+function finishAnswer(ok, sayText){
+  answered = true;
+  if (ok) { score++; if (mode==='wrong') removeWrong(cur.id); }
+  else addWrong(cur.id);
+  updateProgress();
+  document.getElementById('progFill').style.width = ((qi+1)/queue.length*100)+'%';
+  const nb = document.getElementById('nextBtn'); nb.classList.add('show');
+  nb.textContent = qi+1 < queue.length ? '次へ →' : '結果を見る';
+  if (sayText && document.getElementById('autoSpeak').checked) speak(sayText);
+}
+function nextQ(){
+  qi++;
+  if (qi >= queue.length) return showResult();
+  showQ(); window.scrollTo({top:0, behavior:'smooth'});
+}
+function showResult(){
+  document.getElementById('qCard').style.display = 'none';
+  document.getElementById('nextBtn').classList.remove('show');
+  const pct = Math.round(score/queue.length*100);
+  const msg = pct===100 ? '全問正解！この範囲は書けるようになっています。' :
+              pct>=80 ? 'あと少し。間違えた問題は「苦手復習」に入っています。' :
+              '間違えた問題は「苦手復習」に入りました。もう一周してみましょう。';
+  const r = document.getElementById('result');
+  r.innerHTML = `<div class="result-score">${score} / ${queue.length}</div><div class="result-msg">${msg}</div>
+    <button class="check-btn" style="background:var(--main)" onclick="startMode('${mode}')">もう一度</button>
+    <button class="check-btn" onclick="backToMenu();startMode('wrong')">苦手復習へ</button>`;
+  r.style.display = 'block';
+}
+function speakBtn(text){ return `<button class="speak-btn" onclick="speak(this.dataset.t)" data-t="${esc(text)}">🔊 読む</button>`; }
+
+// ===== 判定まわり =====
+const norm = t => t.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const tok = t => norm(t).replace(/[.?!]+$/,'').split(' ').filter(Boolean);
+function diffHtml(user, correct){
+  // 単語単位のLCSで、余分・間違い（赤）と抜け（オレンジ）を出す
+  const a = tok(user), b = tok(correct);
+  const eq = (x,y) => x.replace(/[,]/g,'').toLowerCase() === y.replace(/[,]/g,'').toLowerCase() && x.replace(/[^,]/g,'')===y.replace(/[^,]/g,'');
+  const n=a.length, m=b.length, L = Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for (let i=n-1;i>=0;i--) for (let j=m-1;j>=0;j--) L[i][j] = eq(a[i],b[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  let i=0,j=0, out=[];
+  while (i<n && j<m) {
+    if (eq(a[i],b[j])) { out.push(`<span class="d-ok">${esc(b[j])}</span>`); i++; j++; }
+    else if (L[i+1][j] >= L[i][j+1]) { out.push(`<span class="d-bad">${esc(a[i])}</span>`); i++; }
+    else { out.push(`<span class="d-miss">${esc(b[j])}</span>`); j++; }
+  }
+  while (i<n) out.push(`<span class="d-bad">${esc(a[i++])}</span>`);
+  while (j<m) out.push(`<span class="d-miss">${esc(b[j++])}</span>`);
+  return out.join(' ');
+}
+function sameSentence(user, correct){
+  const a = tok(user), b = tok(correct);
+  if (a.length !== b.length) return false;
+  return a.every((w,k) => k===0 ? w.toLowerCase()===b[k].toLowerCase() : w===b[k]);
+}
+
+// ===== 虫食い =====
+function showMushi(){
+  const s = cur.s; let k = 0;
+  const html = esc(s.en).replace(/\[([^\]]+)\]/g, (_, w) => {
+    const rest = w.length - 1;
+    const width = Math.max(4, w.length+1);
+    return `<input data-w="${esc(w)}" data-k="${k++}" style="width:${width*0.68+1}em" placeholder="${esc(w[0])}${'・'.repeat(Math.min(rest,12))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="hint-len">${w.length}</span>`;
+  });
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}
+    <div class="q-ja">${esc(s.ja)}</div>
+    <div class="mushi">${html}</div>
+    <button class="check-btn" id="chk" onclick="checkMushi()">答え合わせ</button>
+    <div class="explanation" id="ex"></div>`;
+  const ins = [...document.querySelectorAll('.mushi input')];
+  ins.forEach((el,idx) => el.addEventListener('keydown', e => {
+    if (e.key==='Enter') { e.preventDefault(); if (answered) nextQ(); else if (idx<ins.length-1) ins[idx+1].focus(); else checkMushi(); }
+  }));
+  ins[0] && ins[0].focus();
+}
+function checkMushi(){
+  if (answered) return;
+  const ins = [...document.querySelectorAll('.mushi input')]; let all = true;
+  ins.forEach(el => {
+    const w = el.dataset.w; let v = norm(el.value);
+    const ok = v.toLowerCase() === w.toLowerCase() || (v.length && (w[0]+v).toLowerCase() === w.toLowerCase());
+    el.disabled = true;
+    if (ok) { el.value = w; el.classList.add('ok'); }
+    else { all = false; el.classList.add('ng'); if (!v) el.value = '（空欄）'; el.insertAdjacentHTML('afterend', `<span class="fix">${esc(w)}</span>`); }
+  });
+  document.getElementById('chk').style.display = 'none';
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${all?'':'wrong-flag'}">${all?'⭕ 全部正しく書けました':'❌ 赤い語のつづりを確認しよう'}</div>
+    <div class="ex-text">${esc(plain(cur.s.en))}</div>${cur.s.note?`<div class="q-note">${esc(cur.s.note)}</div>`:''}${speakBtn(plain(cur.s.en))}`;
+  ex.classList.add('show');
+  finishAnswer(all, plain(cur.s.en));
+}
+
+// ===== 4択（正解の位置が偏らないように） =====
+let mcTally = [0,0,0,0];
+function showMC(){
+  const [ja, en] = cur.v;
+  const pool = ITEMS.filter(it=>it.type==='mc' && it.v[1]!==en);
+  const same = shuffle(pool.filter(it=>it.part===cur.part)).map(it=>it.v[1]);
+  const other = shuffle(pool.filter(it=>it.part!==cur.part)).map(it=>it.v[1]);
+  const wrongs = [...new Set(same.concat(other))].slice(0,3);
+  const min = Math.min(...mcTally);
+  const cands = [0,1,2,3].filter(p=>mcTally[p]===min);
+  const pos = cands[Math.floor(Math.random()*cands.length)]; mcTally[pos]++;
+  const opts = shuffle(wrongs); opts.splice(pos,0,en);
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}
+    <div class="q-big">${esc(ja)}</div>
+    <div class="choices">${opts.map((o,k)=>`<button class="choice-btn" data-ok="${o===en}" onclick="pickMC(this)"><span class="choice-label">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
+    <div class="explanation" id="ex"></div>`;
+}
+function pickMC(btn){
+  if (answered) return;
+  const ok = btn.dataset.ok==='true';
+  document.querySelectorAll('.choice-btn').forEach(b => { b.disabled = true; if (b.dataset.ok==='true') b.classList.add('correct'); });
+  if (!ok) btn.classList.add('wrong');
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正解は '+esc(cur.v[1])}</div>${speakBtn(cur.v[1])}`;
+  ex.classList.add('show');
+  finishAnswer(ok, cur.v[1]);
+}
+
+// ===== 単語・熟語を書く =====
+function showVW(){
+  const [ja, en] = cur.v;
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}
+    <div class="q-big">${esc(ja)}</div>
+    <div class="q-note">頭文字：${esc(en[0])}　／　${en.split(' ').length}語</div>
+    <input class="write-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="英語で書く">
+    <button class="check-btn" id="chk" onclick="checkVW()">答え合わせ</button>
+    <div class="explanation" id="ex"></div>`;
+  const a = document.getElementById('ans');
+  a.addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); answered ? nextQ() : checkVW(); } });
+  a.focus();
+}
+function checkVW(){
+  if (answered) return;
+  const en = cur.v[1], v = norm(document.getElementById('ans').value);
+  const ok = v.toLowerCase() === en.toLowerCase();
+  document.getElementById('ans').disabled = true;
+  document.getElementById('chk').style.display = 'none';
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正しいつづり'}</div>
+    ${ok?'':`<div class="ex-label">あなたの答え</div><div class="diff-line">${v?esc(v):'（空欄）'}</div><div class="ex-label">正しい答え</div>`}
+    <div class="diff-line d-good">${esc(en)}</div>${speakBtn(en)}`;
+  ex.classList.add('show');
+  finishAnswer(ok, en);
+}
+
+// ===== 並べ替え =====
+let reOrder = [], rePicked = [];
+function chunksOf(sentence){
+  const words = plain(sentence).replace(/[.?!]$/,'').split(' ');
+  const target = words.length <= 9 ? words.length : Math.min(10, Math.ceil(words.length/2));
+  const size = words.length / target, out = [];
+  for (let k=0;k<target;k++) out.push(words.slice(Math.round(k*size), Math.round((k+1)*size)).join(' '));
+  return out.filter(Boolean);
+}
+function showRE(){
+  reOrder = chunksOf(cur.s.en); rePicked = [];
+  let sh; let tries = 0;
+  do { sh = shuffle(reOrder.map((c,k)=>k)); tries++; } while (reOrder.length>1 && sh.every((v,k)=>v===k) && tries<20);
+  const end = (plain(cur.s.en).match(/[.?!]$/)||[''])[0];
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}
+    <div class="q-ja">${esc(cur.s.ja)}</div>
+    <div class="rearrange-target" id="tgt"></div><div style="text-align:right;color:var(--gray-400);font-size:13px;margin-top:4px">文の終わり「${esc(end)}」</div>
+    <div class="rearrange-pool" id="pool">${sh.map(k=>`<button class="word-chip" data-k="${k}" onclick="pickChip(this)">${esc(reOrder[k])}</button>`).join('')}</div>
+    <div class="actions"><button class="action-btn" onclick="undoChip()">↩ 1つ戻す</button><button class="action-btn" onclick="resetChips()">やり直し</button></div>
+    <button class="check-btn" id="chk" onclick="checkRE()" disabled>答え合わせ</button>
+    <div class="explanation" id="ex"></div>`;
+}
+function pickChip(b){ if (answered) return; rePicked.push(+b.dataset.k); b.classList.add('in-target'); document.getElementById('tgt').appendChild(b); b.onclick = () => removeChip(b); syncRE(); }
+function removeChip(b){ if (answered) return; rePicked = rePicked.filter(k=>k!==+b.dataset.k); b.classList.remove('in-target'); b.onclick = () => pickChip(b); document.getElementById('pool').appendChild(b); syncRE(); }
+function undoChip(){ const t = document.getElementById('tgt'); if (t.lastChild) removeChip(t.lastChild); }
+function resetChips(){ while (document.getElementById('tgt').lastChild) undoChip(); }
+function syncRE(){ const full = rePicked.length===reOrder.length; document.getElementById('chk').disabled = !full; document.getElementById('tgt').classList.toggle('filled', full); }
+function checkRE(){
+  if (answered) return;
+  const ok = rePicked.every((k,idx)=>reOrder[k]===reOrder[idx]);
+  [...document.getElementById('tgt').children].forEach((c,idx) => { c.disabled = true; c.classList.remove('in-target'); c.classList.add(reOrder[+c.dataset.k]===reOrder[idx] ? 'ok' : 'ng'); });
+  document.getElementById('chk').style.display = 'none';
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 赤いカードから順番がずれています'}</div>
+    <div class="ex-text">${esc(plain(cur.s.en))}</div>${cur.s.note?`<div class="q-note">${esc(cur.s.note)}</div>`:''}${speakBtn(plain(cur.s.en))}`;
+  ex.classList.add('show');
+  finishAnswer(ok, plain(cur.s.en));
+}
+
+// ===== 全文を書く =====
+function showFull(){
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}
+    <div class="q-ja">${esc(cur.s.ja)}</div>
+    ${cur.s.note?`<div class="q-note">ヒント：${esc(cur.s.note)}</div>`:''}
+    <textarea class="write-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="英文をまるごと書く（ピリオドはなくてもOK）"></textarea>
+    <button class="check-btn" id="chk" onclick="checkFull()">答え合わせ</button>
+    <div class="explanation" id="ex"></div>`;
+  document.getElementById('ans').focus();
+}
+function checkFull(){
+  if (answered) return;
+  const correct = plain(cur.s.en), v = document.getElementById('ans').value;
+  const ok = sameSentence(v, correct);
+  document.getElementById('ans').disabled = true;
+  document.getElementById('chk').style.display = 'none';
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 完璧！':'❌ 赤＝違う語・余分な語、オレンジ＝抜けた語'}</div>
+    ${ok?'':`<div class="ex-label">あなたの答えとの比べ</div><div class="diff-line">${diffHtml(v, correct)}</div><div class="ex-label">正しい英文</div>`}
+    <div class="diff-line d-good">${esc(correct)}</div>${speakBtn(correct)}`;
+  ex.classList.add('show');
+  finishAnswer(ok, correct);
+}
+
+// ===== 読み上げ =====
+let voice = null, rate = 0.8;
+const IS_SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+// まともな女性の声を優先（名前は英語・日本語どちらの表示でも探す）
+const PREFERRED_VOICES = ['Samantha','サマンサ','Google US English','Microsoft Aria','Microsoft Jenny','Karen','カレン','Moira','モイラ','Tessa','テッサ','Google UK English Female','Serena','セリーナ'];
+// おもしろ声は英語名・日本語名・内部IDのどれでもはじく
+const NOVELTY = /Albert|Bad ?News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good ?News|Hysterical|Jester|Organ|Pipe ?Organ|Princess|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Eddy|Flo|Reed|Sandy|eloquence|アルバート|バッド|バーッ|ベル|ブーイング|ボイン|泡|チェロ|錯乱|グッド|ヒステリ|道化|オルガン|プリンセス|スーパースター|トリノイド|ささやき|囁き|震え|ザーボックス|ジュニア|ラルフ|フレッド|キャシー|おばあ|おじい|ロッコ|シェリー|エディ|フロー|リード|サンディ/i;
+const AUTO = '__auto__';
+function pickVoice(){
+  const sel = document.getElementById('voiceSel');
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) && !NOVELTY.test(v.name) && !NOVELTY.test(v.voiceURI||''));
+  let saved = null; try { saved = localStorage.getItem('eicomi2_voice3'); } catch(e){}
+  const autoOpt = `<option value="${AUTO}">端末におまかせ</option>`;
+  if (saved === AUTO || (!saved && IS_SAFARI) || !vs.length) voice = null;
+  else voice = vs.find(v=>v.name===saved)
+       || PREFERRED_VOICES.map(n => vs.find(v => v.name.startsWith(n) || (v.voiceURI||'').includes(n))).find(v => v)
+       || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0];
+  sel.innerHTML = autoOpt + vs.map(v=>`<option value="${esc(v.name)}" ${v===voice?'selected':''}>${esc(v.name.replace(/\s*\(.*\)/, ''))}</option>`).join('');
+  if (!voice) sel.value = AUTO;
+}
+function setVoice(name){
+  voice = name===AUTO ? null : (speechSynthesis.getVoices().find(v=>v.name===name) || voice);
+  try { localStorage.setItem('eicomi2_voice3', name); } catch(e){}
+  speak('Hello. This is how I sound.');
+}
+let lastUtter = null;  // iPhoneで読み上げが途中で止まらないように保持
+function makeUtter(text){
+  const u = new SpeechSynthesisUtterance(text.replace('¥10,000','ten thousand yen'));
+  u.lang = voice ? voice.lang.replace('_','-') : 'en-US'; u.rate = rate; if (voice) u.voice = voice;
+  lastUtter = u; return u;
+}
+function speak(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  const ss = speechSynthesis, u = makeUtter(text);
+  // Safariは cancel() の直後に speak() すると声が出ないので、少し待ってから読む
+  if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(() => { ss.resume(); ss.speak(u); }, 150); }
+  else { ss.resume(); ss.speak(u); }
+}
+// iPhone・iPad・Safari用：最初のタップで読み上げを使えるようにしておく
+let speechUnlocked = false;
+document.addEventListener('click', () => {
+  if (speechUnlocked || !('speechSynthesis' in window)) return;
+  speechUnlocked = true;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+}, true);
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+else document.getElementById('voiceSel').innerHTML = '<option>この端末は読み上げ非対応</option>';
+
+document.addEventListener('keydown', e => { if (e.key==='Enter' && answered && document.activeElement.tagName!=='TEXTAREA' && !['INPUT'].includes(document.activeElement.tagName)) nextQ(); });
+renderTabs(); updateCounts();
+</script>
+</body>
+</html>

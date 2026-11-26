@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>論理表現II 2学期期末 書いて覚えるPRO</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --main: #4F46E5; --main-light: #EEF2FF; --main-mid: #C7D2FE;
+  --green: #16A34A; --green-light: #F0FDF4; --red: #DC2626; --red-light: #FEF2F2;
+  --orange: #EA580C; --orange-light: #FFF7ED;
+  --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-400: #9CA3AF; --gray-600: #4B5563; --gray-800: #1F2937; --gray-900: #111827;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif; background: #F1F2FD; min-height: 100vh; padding: 16px; color: var(--gray-900); }
+.container { max-width: 640px; margin: 0 auto; }
+.card { background: white; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.header { padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.header-title { font-size: 17px; font-weight: 700; color: var(--main); }
+.header-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.score-badge { background: var(--main); color: white; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; display: none; }
+.sec-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.sec-tab { min-width: 0; padding: 8px 2px; border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sec-tab small { display: block; font-size: 10px; font-weight: 400; color: var(--gray-400); margin-top: 2px; }
+.sec-tab.active { background: var(--main); color: white; border-color: var(--main); }
+.sec-tab.active small { color: #E0E7FF; }
+.settings { padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: var(--gray-600); display: flex; flex-direction: column; gap: 9px; }
+.set-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.set-label { white-space: nowrap; min-width: 52px; }
+.settings select { flex: 1; min-width: 0; padding: 6px 8px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; background: white; }
+.seg { display: inline-flex; border: 2px solid var(--main-mid); border-radius: 20px; overflow: hidden; }
+.seg button { border: none; background: white; color: var(--main); font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; cursor: pointer; }
+.seg button.on { background: var(--main); color: white; }
+.mode-screen { display: none; } .mode-screen.show { display: block; }
+.mode-card { padding: 16px 18px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; border: 2px solid transparent; display: flex; gap: 14px; align-items: flex-start; }
+.mode-card:hover { border-color: var(--main); transform: translateY(-2px); }
+.mode-card.main-mode { border-color: var(--orange); }
+.mode-icon { font-size: 28px; line-height: 1; }
+.mode-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.mode-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.mode-count { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+.mode-count.orange { background: var(--orange-light); color: var(--orange); }
+.mode-count.empty { background: var(--gray-100); color: var(--gray-400); }
+.reco { display: inline-block; background: var(--orange); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.quiz-area { display: none; }
+.progress-wrap { padding: 12px 18px; margin-bottom: 12px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-600); margin-bottom: 8px; }
+.progress-bar { background: var(--gray-200); border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-fill { background: var(--main); height: 8px; border-radius: 4px; transition: width 0.4s ease; }
+.question-card { padding: 20px; margin-bottom: 12px; }
+.q-tag { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.q-ja { font-size: 16px; color: var(--gray-800); padding: 10px 12px; background: var(--gray-50); border-radius: var(--radius-sm); line-height: 1.8; }
+.q-big { font-size: 22px; font-weight: 700; line-height: 1.6; }
+.q-en { font-size: 18px; line-height: 2.3; margin-top: 12px; }
+.q-note { font-size: 13px; color: var(--main); margin-top: 8px; line-height: 1.7; }
+.blank-box { display: inline-block; min-width: 70px; border-bottom: 3px solid var(--orange); color: var(--orange); font-weight: 700; text-align: center; }
+.fill-in { font-family: 'Courier New', monospace; font-size: 17px; padding: 3px 6px; border: none; border-bottom: 3px solid var(--main); background: var(--main-light); border-radius: 4px 4px 0 0; outline: none; color: var(--gray-900); }
+.fill-in.ok { border-bottom-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+.fill-in.ng { border-bottom-color: var(--red); background: var(--red-light); color: var(--red); text-decoration: line-through; }
+.fix { color: var(--green); font-weight: 700; font-size: 15px; margin: 0 3px; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.choice-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 16px; color: var(--gray-800); cursor: pointer; text-align: left; width: 100%; }
+.choice-btn:hover:not(:disabled) { border-color: var(--main); background: var(--main-light); }
+.choice-btn:disabled { cursor: default; }
+.choice-label { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100); font-weight: 700; font-size: 13px; color: var(--gray-600); flex-shrink: 0; }
+.choice-btn.correct { border-color: var(--green); background: var(--green-light); }
+.choice-btn.correct .choice-label { background: var(--green); color: white; }
+.choice-btn.wrong { border-color: var(--red); background: var(--red-light); }
+.choice-btn.wrong .choice-label { background: var(--red); color: white; }
+.write-in { width: 100%; margin-top: 14px; padding: 12px; font-family: 'Courier New', monospace; font-size: 17px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); outline: none; line-height: 1.6; resize: vertical; }
+.write-in:focus { border-color: var(--main); }
+textarea.write-in { min-height: 96px; }
+.verb-grid { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; margin-top: 16px; font-size: 14px; color: var(--gray-600); }
+.verb-grid .write-in { margin-top: 0; padding: 9px 12px; }
+.rearrange-target { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 12px; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); margin-top: 14px; align-items: center; }
+.rearrange-target.filled { border-style: solid; background: var(--orange-light); border-color: var(--orange); }
+.fixed-txt { font-size: 16px; color: var(--gray-600); }
+.rearrange-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.word-chip { padding: 9px 13px; background: white; border: 2px solid var(--gray-200); border-radius: 20px; font-size: 16px; font-family: inherit; cursor: pointer; color: var(--gray-800); position: relative; }
+.word-chip.in-target { background: var(--orange); color: white; border-color: var(--orange); }
+.word-chip.ok { background: var(--green); border-color: var(--green); color: white; }
+.word-chip.ng { background: var(--red); border-color: var(--red); color: white; }
+.word-chip:disabled { cursor: default; }
+.word-chip .pos { position: absolute; top: -9px; left: -6px; background: var(--gray-800); color: white; font-size: 10px; border-radius: 10px; padding: 1px 5px; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.action-btn { flex: 1; padding: 10px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--gray-600); cursor: pointer; }
+.check-btn { width: 100%; margin-top: 12px; padding: 13px; background: var(--orange); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+.check-btn.sub { background: var(--main); }
+.explanation { display: none; margin-top: 14px; padding: 14px; background: #F5F6FF; border-left: 4px solid var(--main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.explanation.show { display: block; }
+.ex-correct { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.ex-correct.wrong-flag { color: var(--red); }
+.ex-text { font-size: 17px; color: var(--gray-800); line-height: 1.8; }
+.ex-label { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+.diff-line { font-family: 'Courier New', monospace; font-size: 15px; line-height: 1.9; margin-top: 4px; word-break: break-word; }
+.d-ok { color: var(--gray-800); } .d-bad { color: var(--red); text-decoration: line-through; font-weight: 700; }
+.d-miss { color: white; background: var(--orange); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.d-good { color: var(--green); font-weight: 700; }
+.key { background: #FED7AA; color: #9A3412; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+.speak-btn { border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: 20px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.self-btns { display: flex; gap: 8px; margin-top: 12px; }
+.self-btns button { flex: 1; padding: 12px; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid; background: white; }
+.self-ok { border-color: var(--green) !important; color: var(--green); }
+.self-ng { border-color: var(--red) !important; color: var(--red); }
+.next-btn { display: none; width: 100%; margin-top: 12px; padding: 14px; background: var(--main); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.next-btn.show { display: block; }
+.back-link { text-align: center; margin-top: 14px; }
+.back-link a { color: var(--gray-400); font-size: 13px; cursor: pointer; text-decoration: underline; }
+.result { display: none; padding: 26px 20px; text-align: center; }
+.result-score { font-size: 44px; font-weight: 700; color: var(--main); }
+.result-msg { font-size: 15px; color: var(--gray-600); margin: 10px 0 18px; line-height: 1.7; }
+.note-card { padding: 12px 16px; margin-top: 4px; font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+.steps { display: flex; gap: 4px; margin-bottom: 14px; }
+.step { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 6px 2px; border-radius: 6px; background: var(--gray-100); color: var(--gray-400); }
+.step.now { background: var(--orange); color: white; }
+.step.done-ok { background: var(--green-light); color: var(--green); }
+.step.done-ng { background: var(--red-light); color: var(--red); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card header">
+    <div style="flex:1">
+      <div class="header-title">論理表現II 2学期期末 書いて覚えるPRO</div>
+      <div class="header-sub">Lesson 3 時制・完了形／Lesson 4 助動詞／Lesson 9 仮定法</div>
+    </div>
+    <div class="score-badge" id="scoreBadge">0点</div>
+  </div>
+
+  <div class="sec-tabs" id="secTabs"></div>
+
+  <div class="card settings">
+    <div class="set-row"><span class="set-label">🔊 声</span><select id="voiceSel" onchange="setVoice(this.value)"><option>読み込み中…</option></select></div>
+    <div class="set-row"><span class="set-label">速さ</span><span class="seg" id="segRate"></span>
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="autoSpeak" onchange="saveSettings()">自動で読む</label></div>
+    <div class="set-row"><span class="set-label">出題順</span><span class="seg" id="segOrder"></span></div>
+  </div>
+
+  <div class="mode-screen show" id="modeScreen">
+    <div class="card mode-card main-mode" onclick="startMode('step')">
+      <div class="mode-icon">🪜</div><div>
+        <div class="mode-title">例文 3段階ステップアップ<span class="reco">まずここ</span></div>
+        <div class="mode-desc">ワークの例文（55〜99、161〜173、Chart）を、①4択 → ②並べ替え → ③全文タイピング の順で1文ずつ。</div>
+        <span class="mode-count orange" id="cnt-step"></span></div>
+    </div>
+    <div class="card mode-card main-mode" onclick="startMode('fill')">
+      <div class="mode-icon">✏️</div><div>
+        <div class="mode-title">Exercises 穴埋め<span class="reco">テストの形</span></div>
+        <div class="mode-desc">ワークの Exercises 1〜4。（　）や下線部に入る語を書きます。つづりが1文字でも違えば×。</div>
+        <span class="mode-count orange" id="cnt-fill"></span></div>
+    </div>
+    <div class="card mode-card" onclick="startMode('re')">
+      <div class="mode-icon">🔀</div><div>
+        <div class="mode-title">並べ替え（Expressions）</div>
+        <div class="mode-desc">Exercises 5 の並べ替え。答え合わせで「2番目と4番目」も表示します（中間テストと同じ答え方）。</div>
+        <span class="mode-count" id="cnt-re"></span></div>
+    </div>
+    <div class="card mode-card" onclick="startMode('comp')">
+      <div class="mode-icon">📝</div><div>
+        <div class="mode-title">英作文</div>
+        <div class="mode-desc">Exercises 6。日本語を見て英文を書きます。模範解答と違う言い方で合っていそうなときは、自分で⭕を押してOK。</div>
+        <span class="mode-count" id="cnt-comp"></span></div>
+    </div>
+    <div class="card mode-card" onclick="startMode('full')">
+      <div class="mode-icon">🖊️</div><div>
+        <div class="mode-title">例文を全部書く</div>
+        <div class="mode-desc">3段階に慣れたら、いきなり全文タイピング。抜けた語はオレンジ、違う語は赤で表示。</div>
+        <span class="mode-count" id="cnt-full"></span></div>
+    </div>
+    <div class="card mode-card" onclick="startMode('verb')">
+      <div class="mode-icon">🔤</div><div>
+        <div class="mode-title">不規則動詞の活用</div>
+        <div class="mode-desc">プリント「不規則変化表①②」の動詞。原形を見て、過去形・過去分詞形・ing形を書きます。中間で15点落としたところ。</div>
+        <span class="mode-count" id="cnt-verb"></span></div>
+    </div>
+    <div class="card mode-card" onclick="startMode('wrong')">
+      <div class="mode-icon">🔁</div><div>
+        <div class="mode-title">要復習</div>
+        <div class="mode-desc">間違えた問題が自動でここに入ります。正解すると消えます。</div>
+        <span class="mode-count" id="cnt-wrong"></span></div>
+    </div>
+    <div class="card note-card">答えはワークの例文と、一般的な正解で作っています。先生の答えと違うところがあったら教えてください。Lesson 4 の Exercises 3 は、選択肢が写真に写っていなかったので入れていません。</div>
+  </div>
+
+  <div class="quiz-area" id="quizArea">
+    <div class="card progress-wrap">
+      <div class="progress-info"><span id="progText"></span><span id="progScore"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <div class="card question-card" id="qCard"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">次へ →</button>
+    <div class="card result" id="result"></div>
+    <div class="back-link"><a onclick="backToMenu()">← メニューに戻る</a></div>
+  </div>
+</div>
+
+<script>
+// ===== データ =====
+// 例文: [番号, 英文, 日本語, 4択で空欄にする語句, [まちがい選択肢3つ], メモ]
+// 穴埋め: [番号, 日本語, 英文([[答え|別解]]が空欄)]
+// 並べ替え: [番号, 日本語, 前に付く文, [正しい順の語句], 後ろに付く文]
+// 英作文: [番号, 日本語, 模範解答, ヒント]
+const LESSONS = [
+{ id:'3-1', name:'L3-1', sub:'時制・完了形①',
+  ex: [
+   ["55","My brother washes his car every Sunday.","兄は毎週日曜日に車を洗う。","washes",["wash","is washing","washed"],"現在形＝習慣"],
+   ["56","Kate knows how to cook Italian food.","ケイトはイタリア料理の作り方を知っている。","knows",["is knowing","know","has known"],"know は状態動詞なので進行形にしない"],
+   ["57","Prices are high these days.","近頃は物価が高い。","are",["were","is","be"],"these days は現在形・現在進行形と使う"],
+   ["58","The summer vacation is over.","夏休みが終わった。","is",["has","was","did"],"be over「終わっている」"],
+   ["59","Ayaka is playing tennis now.","彩香は今、テニスをしています。","is playing",["plays","played","has played"],""],
+   ["60","Greenhouse gas emissions are causing climate change.","温室効果ガスの排出が気候変動を引き起こしている。","are causing",["is causing","caused","have caused"],""],
+   ["61","I have just finished reading this book.","ちょうどこの本を読み終えた。","have just finished",["had just finished","have just finish","am just finishing"],"現在完了＝今の状況に焦点"],
+   ["62","I climbed Mt. Fuji with my family two summers ago.","おととしの夏、家族で富士山に登った。","climbed",["have climbed","had climbed","climb"],"～ago は過去形（現在完了とは使わない）"],
+   ["63","Last summer was hotter than usual.","昨年の夏はいつもより暑かった。","was",["is","has been","were"],""],
+   ["64","The wind was blowing hard when we reached the top of the mountain.","私たちが山頂にたどり着いた時、風が強く吹いていた。","was blowing",["is blowing","has blown","blows"],"過去進行形"],
+   ["65","The movie had already started when I got to the theater.","映画館に着いた時には、すでに映画が始まっていた。","had already started",["has already started","already starts","was already starting"],"過去完了（大過去）"],
+   ["66","When I arrived at the station, I realized that I had left my cell phone at home.","駅に着いた時、家に携帯電話を忘れてきたことに気が付いた。","had left",["have left","leave","was leaving"],"気が付いた（過去）よりさらに前＝過去完了"],
+   ["67","Recently, I have come to like tea.","最近、紅茶が好きになってきた。","have come to like",["have come liking","am coming to like","come to like"],"come to ～「～するようになる」"],
+   ["68","It was the first time I had visited a foreign country.","外国を訪れたのは初めてだった。","had visited",["have visited","visit","was visiting"],""],
+   ["C","I have been studying math all day.","一日中、数学を勉強している。","have been studying",["am studying","have studied","had been studying"],"現在完了進行形＝動作の継続"],
+   ["C","I am about to go out.","まさに外出しようとしているところだ。","am about to",["am about","am going about","was about to"],"be about to ～「まさに～しようとしている」"]
+  ],
+  fill: [
+   ["1-1","めいは毎週土曜日に我が家に来る。","My niece [[comes]] [[to]] my house every Saturday."],
+   ["1-2","学校が終わった。遊びに行きましょう！","[[School]] [[is]] over. Let's hang out!"],
+   ["1-3","彼は大きな車を所有している。","He [[has]] [[a]] big car."],
+   ["1-4","彼らは今、教室で何をしていますか。","What [[are]] [[they]] [[doing]] in the classroom now?"],
+   ["2-1","私は子どもの頃、よく祖母の家を訪ねました。","When I [[was a]] child, I often [[visited]] my grandmother's house."],
+   ["2-2","私はもうすでに全部お金を使ってしまった。","I [[have already spent|'ve already spent]] all the money."],
+   ["2-3","私は父が誕生日に買ってくれたオーディオプレーヤーをなくした。","I [[lost]] the audio player that my father [[had bought|bought]] for me for my birthday."],
+   ["2-4","私が帰宅した時、姉は電話で話をしていた。","My sister [[was talking on]] the phone when I got home."],
+   ["2-5","彼女はよく先生に質問をしていました。","She often [[asked]] her teachers questions."],
+   ["3-1","トムとジョンは今、体育館でバスケットボールをしている。（play）","Tom and John [[are playing]] basketball in the gym now."],
+   ["3-2","今朝起きた時、雪が降っていた。（snow）","It [[was snowing]] when I got up this morning."],
+   ["3-3","ハルカは毎週末、昼食を作る。（cook）","Haruka [[cooks]] lunch every weekend."],
+   ["3-4","体育館に着いた時、バレーボールの試合はもう終わっていた。（already finish）","When we got to the gym, the volleyball game [[had already finished]]."],
+   ["3-5","駅へ急いだら、運よく電車はまだ来ていなかった。（not arrive）","I hurried to the station, and luckily, the train [[had not arrived|hadn't arrived]] yet."],
+   ["3-6","私は彼の言葉を誤解していたことに気付いた。（misunderstand）","I noticed that I [[had misunderstood]] his words."],
+   ["4-1","（絵）雨が降り始めた時、彼女は犬の散歩をしていた。","She [[was]] [[walking]] her dog when it began to rain."],
+   ["4-2","（絵）彼に以前会ったことがあると気付いた。","I realized I [[had]] [[met|seen]] him before."],
+   ["4-3","（絵）今日の午後、釣りに行って大きな魚を釣った。","I [[went]] [[fishing]] this afternoon and caught a big fish."]
+  ],
+  re: [
+   ["5-1","多くの人々が彼は無実だと信じるようになった。","",["many people","have","come","to","believe","that"],"he is innocent."],
+   ["5-2","彼女が茶道をしてみるのは初めてだった。","",["it","was","the first","time","she","had","tried"],"the tea ceremony."],
+   ["5-3","兄は地元の銀行に勤めている。","",["my","brother","works","for","a","local","bank"],"."],
+   ["5-4","赤ちゃんを産んだ後、彼女は毎日の水泳を始めた。","After",["she","had","a baby,","she","started","swimming"],"every day."]
+  ],
+  comp: [
+   ["6-1","オバマ氏は広島を訪問した初めての現職アメリカ大統領でした。","Mr. Obama was the first sitting U.S. president to visit Hiroshima.","「現職アメリカ大統領」sitting U.S. president"],
+   ["6-2","妹は週に2回、ピアノのレッスンを受けています。","My sister takes piano lessons twice a week.","「～を受ける」take"],
+   ["6-3","最近、彼女のことが好きになってきた。","Recently, I have come to like her.","have come to ～"],
+   ["6-4","地球温暖化のために、夏の気温が上がっている。","Summer temperatures are rising because of global warming.","「地球温暖化」global warming"]
+  ]
+},
+{ id:'3-2', name:'L3-2', sub:'時制・完了形②',
+  ex: [
+   ["69","I will call you when I get home.","家に着いたらあなたに電話します。","get",["will get","got","getting"],"時・条件の副詞節（when ～）の中は未来でも現在形"],
+   ["70","My family is going to visit Paris this December.","この12月に家族でパリに行きます。","is going to visit",["is going to visiting","goes to visit","was going to visit"],"be going to ＝予定・計画"],
+   ["71","My father is leaving for France tomorrow.","父は明日フランスに向かう。","is leaving",["leaves to","has left","left"],"現在進行形＝準備中の予定"],
+   ["72","The concert starts at six.","コンサートは6時に始まります。","starts",["started","has started","starting"],"時刻表・予定表のような確定した未来は現在形"],
+   ["73","This theater will be showing Titanic from next week.","来週からこの映画館は『タイタニック』を上映します。","will be showing",["will showing","will be shown","is showed"],"未来進行形"],
+   ["74","Will you have finished the work by six?","6時までに仕事を終えていますか。","have finished",["having finished","had finished","finished"],"未来完了 will have ＋過去分詞"],
+   ["75","The sun rises in the east and sets in the west.","太陽は東から昇り西に沈む。","rises",["rose","is rising","has risen"],"不変の真理は現在形"],
+   ["76","My father lived in Holland for five years.","父は5年間、オランダに住んでいた。","lived",["lives","has been living","was live"],"過去形＝現在と切り離された過去"],
+   ["77","Mr. and Mrs. Smith have lived in Kyoto since 2020.","スミス夫妻は2020年から京都に住んでいる。","have lived",["lived","are living","had lived"],""],
+   ["78","I have been learning English for seven years.","私は7年間英語を習っている。","have been learning",["am learning","learned","had been learning"],"現在完了進行形"],
+   ["79","Five years have passed since I first met Jim.","ジムと初めて会ってから5年が過ぎた。","have passed",["passed","has passed","are passing"],""],
+   ["80","He has hurt his knee and is in the hospital now.","彼はひざをけがして、今は入院している。","has hurt",["had hurt","hurts","is hurting"],"今に関わりのある過去＝現在完了"],
+   ["81","Ryan had been waiting at the bus stop for half an hour when the bus came.","ライアンはバスが来るまで30分間バス停で待っていた。","had been waiting",["has been waiting","was waited","is waiting"],"過去完了進行形"],
+   ["82","The final game is about to begin.","決勝戦が始まろうとしている。","is about to",["is about","is going to about","was about to"],""],
+   ["83","This plane is expected to arrive at Narita Airport at 7 p.m.","当機は成田空港に午後7時に到着する予定です。","is expected to",["expects to","is expected","is expecting to"],"be expected to ～「～する予定だ」"],
+   ["84","She is thinking of having a dog.","彼女は犬を飼おうと思っている。","is thinking of having",["is thinking to have","thinks having","is thought of having"],"think of ～ing"],
+   ["85","I have been to Tokyo several times.","何度か東京に行ったことがある。","have been to",["have gone to","went to","had been to"],"have been to ＝行ったことがある"],
+   ["86","It's been a long time since I last heard this song.","この歌を聞くのは久しぶりだ。","since",["when","for","after"],"It's been a long time since ～「～するのは久しぶりだ」"]
+  ],
+  fill: [
+   ["1-1","私の家族は次の火曜日に京都を訪れます。","My family is [[going]] [[to]] [[visit]] Kyoto next Tuesday."],
+   ["1-2","いとこは明日の夕方、カナダに向かう。","My cousin [[is]] [[leaving]] for Canada tomorrow evening."],
+   ["1-3","私は夢が実現するまで諦めません。","I [[won't]] [[give]] up until my dream comes true."],
+   ["1-4","彼らは金曜日の朝、この問題について話し合うことになっている。","They [[are]] [[to]] [[discuss]] this problem on Friday morning."],
+   ["2-1","地球は太陽の周りを回る。","The earth [[goes around]] the sun."],
+   ["2-2","父が亡くなり10年が過ぎた。","Ten years [[have passed since]] my father died."],
+   ["2-3","おばが会いに来てくれた時、私は数時間読書をしていた。","I [[had been reading]] for a few hours when my aunt came to see me."],
+   ["2-4","長く待つこともなく、彼はやって来た。","I [[had not been waiting|hadn't been waiting]] long when he came."],
+   ["2-5","私たちは初めて出会ってからずっと愛し合っている。","We [[have loved|'ve loved]] each other since we first met."],
+   ["2-6","この数日、ずっと雨が激しく降り続いている。","It [[has been raining]] heavily for a few days."],
+   ["3-1","ひいおばあちゃんは去年、老人ホームに住んでいた。（live）","My great-grandmother [[lived]] in a nursing home last year."],
+   ["3-2","バスをもう30分待っている。（wait）","I [[have been waiting]] for the bus for half an hour now."],
+   ["3-3","姉は一度、父の会社に行ったことがある。（be）","My sister [[has been]] to my father's office once."],
+   ["3-4","デイビッドとは10年来の知り合いだ。（know）","I [[have known]] David for ten years."],
+   ["3-5","その歌手は来年2枚目のアルバムを出す。（release）","The singer [[will release|is going to release]] his second album next year."],
+   ["4-1","（絵）水は摂氏100度で沸騰する。","Water [[boils]] at 100 degrees Celsius."],
+   ["4-2","（絵）この電車は東京駅に到着します。","This train is [[arriving|about to arrive]] at Tokyo Station."],
+   ["4-3","（絵）まもなく雨が降りそうだ。","It is going [[to rain]] soon."]
+  ],
+  re: [
+   ["5-1","玄関のベルが鳴った時、ちょうど出かけようとしていた。","",["I","was","about","to","leave","home","when"],"the doorbell rang."],
+   ["5-2","私たちは来週水曜日に宿題を提出する予定です。","",["we","are","expected","to","hand","in","the assignment"],"next Wednesday."],
+   ["5-3","彼女は大学在学中に起業しようと思っている。","She",["is","thinking","of","starting","a","business"],"when she is in college."],
+   ["5-4","小学校の先生に会うのは久しぶりだ。","",["it's","been","a","long","time","since"],"I last saw my elementary school teacher."]
+  ],
+  comp: [
+   ["6-1","最近、彼から便りがない。","I haven't heard from him recently.","「最近」recently / lately　「～から便りがある」hear from ～"],
+   ["6-2","私はその時までヨーロッパへ行ったことがなかった。","I had never been to Europe until then.","過去完了＋never"],
+   ["6-3","もう一度行けば、東京ディズニーリゾートに3回行ったことになるだろう。","If I go there again, I will have been to Tokyo Disney Resort three times.","未来完了 will have been to"],
+   ["6-4","彼が旧友と楽しいひと時を過ごすのは久しぶりだ。","It's been a long time since he had a good time with his old friends.","「楽しいひと時を過ごす」have a good time"]
+  ]
+},
+{ id:'4', name:'L4', sub:'助動詞',
+  ex: [
+   ["87","We must be careful not to catch cold.","風邪を引かないよう気を付けなければなりません。","must be",["must are","must to be","musts be"],"助動詞のあとは必ず動詞の原形"],
+   ["88","Everybody knows that they must not litter.","ごみのポイ捨てがいけないことは誰もがわかっている。","must not",["don't must","must not to","mustn't to"],"must not＝禁止"],
+   ["89","I have to prepare for the math lesson.","数学の予習をしないといけない。","have to",["has to","must to","have"],"have to＝客観的な義務"],
+   ["90","We had better check that all the windows are locked.","すべての窓に鍵が掛かっているか確認したほうがいい。","had better check",["had better to check","have better check","had better checking"],"had better＋動詞の原形"],
+   ["91","You should be polite to the elderly and watch your language.","年配者には礼儀正しくし、言葉に気を付けるべきだ。","should be",["should are","should to be","should being"],""],
+   ["92","You should not go out late at night.","夜遅くに外出すべきではない。","should not go",["should not to go","not should go","should go not"],""],
+   ["93","We should have made our flight reservations earlier.","もっと早く飛行機の予約をすべきだった。","should have made",["should make","should have make","should had made"],"should have＋過去分詞「～すべきだったのに」"],
+   ["94-a","Sam's story must be true.","サムの話は本当に違いない。","must",["can't","may","should"],"must「～に違いない」"],
+   ["94-b","Sam's story can't be true.","サムの話は本当であるはずがない。","can't",["must","mustn't","may not"],"can't「～のはずがない」"],
+   ["95","This new drug could cause heart attacks.","この新薬は心臓発作を引き起こすことがある。","could",["must","should","had better"],"could「（ひょっとしたら）～することがある」"],
+   ["96","You may be right, but let's look at it from a different point of view.","あなたが正しいのかもしれないが、それを違う角度から見てみよう。","may",["must","can't","should"],"may [might]「～かもしれない」"],
+   ["97","I may have made a mistake in my calculations.","私が計算間違いをしたのかもしれない。","may have made",["may make","may have make","must make"],"may have＋過去分詞「～したかもしれない」"],
+   ["98","You cannot be too careful when you drive.","車を運転するときは、いくら注意してもしすぎるということはない。","cannot be too",["can be too","must not be too","should be too"],"cannot ～ too …「いくら…してもしすぎることはない」"],
+   ["99","I can't help worrying about you.","私は君のことが心配で仕方がない。","can't help worrying",["can't help worry","can't help to worry","can help worrying"],"can't help ～ing「～せずにはいられない」"],
+   ["C","I needn't have made a reservation.","私は予約をする必要はなかったのに（した）。","needn't have made",["needn't make","mustn't have made","needn't have make"],"needn't have＋過去分詞"],
+   ["C","She must have made a reservation.","彼女は予約をしたに違いない。","must have made",["can't have made","must make","must had made"],"must have＋過去分詞「～したに違いない」"],
+   ["C","She can't have made a reservation.","彼女は予約をしたはずがない。","can't have made",["must have made","can't make","can't had made"],"can't have＋過去分詞「～したはずがない」"]
+  ],
+  fill: [
+   ["1-1","他人に親切にすべきだ。","You [[should]] [[be]] kind to others."],
+   ["1-2","毎日、授業の予習をしなければなりません。","I [[have]] [[to]] prepare for lessons every day."],
+   ["1-3","今夜は早く寝たほうがよい。","We [[had]] [[better]] go to bed early tonight."],
+   ["1-4","彼はここでたばこを吸ってはいけない。","He [[must]] [[not]] smoke here."],
+   ["1-5","あなたはそれを心配する必要はありません。","You [[don't]] [[have]] [[to]] worry about it."],
+   ["1-6","その公演はすばらしかったよ。君も見るべきだったのに。","The show was great. You [[should]] [[have]] [[seen]] it."],
+   ["2-1","彼がマリアのボーイフレンドのはずがない。","He [[can't be|cannot be]] Maria's boyfriend."],
+   ["2-2","父は今、家にいないかもしれません。","My father [[may not be|might not be]] at home now."],
+   ["2-3","明子は列車に乗り遅れたに違いない。","Akiko [[must have missed]] the train."],
+   ["2-4","ナンシーは彼に会ったかもしれません。","Nancy [[may have met|might have met|may have seen|might have seen]] him."],
+   ["2-5","我々は大きな間違いをしたのかもしれない。","We [[may have made|might have made]] a big mistake."],
+   ["4-1","（絵）兄はもうホテルに着いているはずだ。","My brother should [[have]] [[arrived]] at the hotel by now."],
+   ["4-2","（絵）傘を持ってくればよかった。","I [[should]] [[have]] brought my umbrella with me."],
+   ["4-3","（絵）彼が先週末に泳ぎに行ったはずがない。","He [[can't|cannot|couldn't]] [[have]] gone swimming last weekend."]
+  ],
+  re: [
+   ["5-1","この暑い天気に不満を言わざるを得なかった。","",["I","couldn't","help","complaining","about","this"],"hot weather."],
+   ["5-2","道路を渡るときは、いくら注意してもし過ぎるということはない。","",["you","can't","be","too","careful","when"],"crossing the street."],
+   ["5-3","この勝利で彼をいくらほめてもほめ足りない。","",["we","can't","praise","him","enough","for"],"this victory."]
+  ],
+  comp: [
+   ["6-1","君はもう少し早く起きたほうがいい。","You had better get up a little earlier.","「もう少し早く」a little earlier"],
+   ["6-2","生徒はベルが鳴るまで教室を出てはいけません。","Students must not leave the classroom until the bell rings.","「…するまで」until"],
+   ["6-3","私たちはもっと懸命に練習するべきだったのに。","We should have practiced much harder.","「もっと懸命に」much harder"],
+   ["6-4","彼らは昨日、大阪に行ったはずがない。","They can't have gone to Osaka yesterday.","can't have＋過去分詞"],
+   ["6-5","練習不足がけがにつながることがある。","Lack of practice can lead to injuries.","「不足」lack　「～につながる」lead to ～"]
+  ]
+},
+{ id:'9', name:'L9', sub:'仮定法',
+  ex: [
+   ["161","If I were you, I would stay home.","もし私があなたなら、家にいるだろう。","were",["am","will be","had"],"仮定法過去：If＋過去形, would＋原形（be動詞は were）"],
+   ["cf","If it rains tomorrow, I'll stay home.","もし明日雨なら、私は家にいます。","rains",["will rain","rained","would rain"],"実際に起こり得ること＝直説法（If＋現在形）"],
+   ["162","If you gave up now, you would regret it later.","今あきらめたら後で後悔するでしょう。","would regret",["will regret","would have regretted","regret"],""],
+   ["163","What would you buy if you were to win the lottery?","もし宝くじに当たったら何を買いますか。","were to win",["are to win","will win","had won"],"were to ～「仮に～したら」"],
+   ["164","A dishwasher would save us a lot of work.","食洗機があれば手間を省けるのに。","would save",["will save","saves","would have saved"],"主語に仮定の意味（if節なし）"],
+   ["165","I wish I could speak French.","フランス語が話せたらなあ。","could speak",["can speak","could spoke","will speak"],"I wish＋過去形"],
+   ["166","If I had arrived a little earlier, I could have caught the train.","もう少し早く着いていたら、電車に間に合ったのに。","had arrived",["arrived","have arrived","would arrive"],"仮定法過去完了：If＋had＋過去分詞, could have＋過去分詞"],
+   ["167","If you had not given me a call this morning, I would still be in bed.","もしあなたが今朝電話をくれていなかったら、私はまだ寝ているだろう。","would still be",["would still have been","will still be","am still"],"過去の仮定 → 今の結果（混合型）"],
+   ["168","Without your help, I could not have finished my work.","あなたの助けがなかったら、仕事を終えることができなかっただろう。","Without",["With","Unless","If"],"Without ～「～がなければ／なかったら」"],
+   ["169","I wish I hadn't bought these shoes.","この靴を買わなければよかったなあ。","hadn't bought",["didn't buy","haven't bought","don't buy"],"I wish＋had＋過去分詞"],
+   ["170","It would be a good idea to send her some flowers.","彼女に花を送るのがよいでしょう。","would be",["is being","would have","will being"],""],
+   ["171","Jack acted as if nothing had happened.","ジャックはまるで何もなかったかのように振る舞った。","as if",["even if","what if","only if"],"as if＋過去完了「まるで～したかのように」"],
+   ["172","If it were not for the internet, it would be hard to access a large amount of information.","もしインターネットがなければ、大量の情報を入手するのは難しいだろう。","If it were not for",["If it is not for","If it had not for","If it were not"],"If it were not for ～「もし～がなければ」"],
+   ["173","It's time you started to think about your future.","あなたは自分の将来について考え始めてもいい頃だ。","started",["start","will start","have started"],"It's time＋過去形"],
+   ["C","If I had been there, I could have helped her.","もし私がそこにいたら、彼女を助けられただろうに。","could have helped",["could help","can have helped","could have help"],""],
+   ["C","He acts as if he knew everything.","彼はすべてを知っているかのように振る舞う。","knew",["knows","had known","know"],"as if＋過去形「まるで～であるかのように」"],
+   ["C","It's time you had your hair cut.","あなたはもう散髪してよい頃だ。","had",["have","will have","having"],""]
+  ],
+  fill: [
+   ["1-1","もし明日天気が良ければ、私はハイキングに出かけます。","[[If]] the weather [[is]] good tomorrow, I [[will]] go hiking."],
+   ["1-2","もし私があなたなら、それをやるとは決断しないだろう。","[[If]] I [[were]] you, I [[would]] not decide to do that."],
+   ["1-3","車が運転できればなあ。","I [[wish]] I [[could]] [[drive]]."],
+   ["1-4","専門家の助言があればより良い判断の手助けとなるのに。","Expert advice [[would]] [[help]] us to make a better decision."],
+   ["1-5","もし仮に大金をもうけたら、私は起業するだろう。","If I [[were]] [[to]] make a lot of money, I [[would]] start my own business."],
+   ["2-1","バスが時間通りに着いていれば、私は遅刻しなかったのに。","If [[the bus had]] arrived on time, I [[would not have|wouldn't have]] been late."],
+   ["2-2","もし私がその時東京にいたら、そのコンサートに行っていただろう。","If I [[had been in]] Tokyo at that time, I [[would have gone]] to the concert."],
+   ["2-3","もし懸命に英語を勉強していなかったなら、私はコミュニケーションに苦労しているだろう。","[[If I had not studied|If I hadn't studied]] English hard, I [[would have]] trouble communicating."],
+   ["2-4","あなたが本当のことを話してくれていればなあ。","I [[wish you had told]] me the truth."],
+   ["2-5","奨学金がなかったら、私は大学を卒業できなかっただろう。","[[Without|If it had not been for]] the scholarship, I [[could not have graduated|couldn't have graduated]] from college."],
+   ["3-1","仮に新しい星を見つけたら、名前を付けられるだろう。（name）","If I were to find a new star, I would be able to [[name]] it."],
+   ["3-2","その薬がなかったら、私の病気は治らなかっただろう。（cure）","Without the medicine, my disease couldn't have been [[cured]]."],
+   ["3-3","お金が足りない。そのシャツがもっと安ければなあ。（be）","I don't have enough money. I wish the shirt [[were|was]] cheaper."],
+   ["3-4","もっと時間があったら、彼らはその寺を訪れていただろう。（visit）","They would [[have visited]] the temple if they had had more time."],
+   ["3-5","電子レンジがあれば多くの時間を節約できるだろう。（save）","A microwave oven could [[save]] us a lot of time."],
+   ["3-6","その計画に賛成しなければよかったのになあ。（agree）","We wish we hadn't [[agreed]] to the plan."],
+   ["4-1","（絵）彼はコンピューターを持っていればなあと思っている。","He [[wishes]] he [[had]] a computer."],
+   ["4-2","（絵）彼女は昨夜の花火を見られたらよかったのにと思っている。","She wishes she [[could have|had]] seen the fireworks last night."],
+   ["4-3","（絵）今ひまなら、彼女はハワイに行くだろう。","She [[would]] [[go]] to Hawaii if she were free now."]
+  ],
+  re: [
+   ["5-1","もし水がなければ、私たちは生きられないだろう。","",["if","it","were","not","for","water,"],"we could not live."],
+   ["5-2","おしゃべりを止めて、練習を始める時間ですよ。","",["it's","time","you","stopped","talking","and"],"began practicing."],
+   ["5-3","彼はにわか雨にあったかのように見えた。","He looked",["as","if","he","had","been","caught"],"in a shower."],
+   ["5-4","この場合、真実は子どもたちに伝えないほうがいいでしょう。","",["it","would","be","better","not","to","tell"],"the children the truth in this case."]
+  ],
+  comp: [
+   ["6-1","多くの外国人の友達ができたらなあ。","I wish I could make many international friends.","「外国人の友達ができる」make international friends"],
+   ["6-2","もし私があなたなら、彼に謝るだろう。","If I were you, I would say sorry to him.","「～に謝る」say sorry to ～"],
+   ["6-3","もし私が昨日暇だったら、あなたと買い物に行ったのだが。","If I had been free yesterday, I would have gone shopping with you.","仮定法過去完了"],
+   ["6-4","あなたの助言がなかったら、私はこの問題を解決できなかっただろう。","Without your advice, I could not have solved this problem.","Without ～, could not have＋過去分詞"]
+  ]
+}
+];
+
+// 不規則動詞（プリント「不規則変化表①②」） [原形, 意味, 過去形, 過去分詞, ing形, 型]
+const VERBS = [
+ ["bend","曲げる","bent","bent","bending","ABB"],["bring","持ってくる","brought","brought","bringing","ABB"],["broadcast","放送する","broadcast","broadcast","broadcasting","ABB"],
+ ["build","建てる","built","built","building","ABB"],["buy","買う","bought","bought","buying","ABB"],["catch","つかまえる","caught","caught","catching","ABB"],
+ ["deal","扱う","dealt","dealt","dealing","ABB"],["dig","掘る","dug","dug","digging","ABB"],["feed","えさを与える","fed","fed","feeding","ABB"],
+ ["feel","感じる","felt","felt","feeling","ABB"],["fight","戦う","fought","fought","fighting","ABB"],["find","見つける","found","found","finding","ABB"],
+ ["hang","掛ける","hung","hung","hanging","ABB"],["have","持っている","had","had","having","ABB"],["hold","つかむ","held","held","holding","ABB"],
+ ["keep","保つ","kept","kept","keeping","ABB"],["hear","聞こえる","heard","heard","hearing","ABB"],["lay","横たえる","laid","laid","laying","ABB"],
+ ["lead","導く","led","led","leading","ABB"],["leave","去る","left","left","leaving","ABB"],["lend","貸す","lent","lent","lending","ABB"],
+ ["lose","失う、負ける","lost","lost","losing","ABB"],["make","作る、～させる","made","made","making","ABB"],["mean","意味する","meant","meant","meaning","ABB"],
+ ["meet","会う","met","met","meeting","ABB"],["pay","払う","paid","paid","paying","ABB"],["read","読む","read","read","reading","ABB"],
+ ["say","言う","said","said","saying","ABB"],["seek","捜す","sought","sought","seeking","ABB"],["sell","売る","sold","sold","selling","ABB"],
+ ["send","送る","sent","sent","sending","ABB"],["shine","輝く","shone","shone","shining","ABB"],["shoot","撃つ","shot","shot","shooting","ABB"],
+ ["sit","座る","sat","sat","sitting","ABB"],["sleep","眠る","slept","slept","sleeping","ABB"],["slide","すべる","slid","slid","sliding","ABB"],
+ ["spend","費やす","spent","spent","spending","ABB"],["stand","立つ","stood","stood","standing","ABB"],["strike","打つ","struck","struck","striking","ABB"],
+ ["sweep","掃く","swept","swept","sweeping","ABB"],["swing","揺れる、揺らす","swung","swung","swinging","ABB"],["teach","教える","taught","taught","teaching","ABB"],
+ ["tell","話す","told","told","telling","ABB"],["think","考える、思う","thought","thought","thinking","ABB"],["understand","理解する","understood","understood","understanding","ABB"],
+ ["win","勝つ","won","won","winning","ABB"],["wind","巻く","wound","wound","winding","ABB"],
+ ["begin","始まる、始める","began","begun","beginning","ABC"],["bite","かむ","bit","bitten","biting","ABC"],["blow","吹く","blew","blown","blowing","ABC"],
+ ["break","壊す","broke","broken","breaking","ABC"],["choose","選ぶ","chose","chosen","choosing","ABC"],["do","する","did","done","doing","ABC"],
+ ["draw","描く、引く","drew","drawn","drawing","ABC"],["drink","飲む","drank","drunk","drinking","ABC"],["drive","運転する","drove","driven","driving","ABC"],
+ ["eat","食べる","ate","eaten","eating","ABC"],["fall","落ちる","fell","fallen","falling","ABC"],["fly","飛ぶ","flew","flown","flying","ABC"],
+ ["forget","忘れる","forgot","forgotten|forgot","forgetting","ABC"],["forgive","許す","forgave","forgiven","forgiving","ABC"],["freeze","凍る","froze","frozen","freezing","ABC"],
+ ["get","得る","got","gotten|got","getting","ABC"],["give","与える","gave","given","giving","ABC"],["go","行く","went","gone","going","ABC"],
+ ["grow","成長する","grew","grown","growing","ABC"],["hide","隠れる、隠す","hid","hidden","hiding","ABC"],["know","知っている","knew","known","knowing","ABC"],
+ ["lie","横たわる","lay","lain","lying","ABC"],["mistake","間違える","mistook","mistaken","mistaking","ABC"],["ride","乗る","rode","ridden","riding","ABC"],
+ ["ring","鳴る","rang","rung","ringing","ABC"],["rise","上がる","rose","risen","rising","ABC"],["see","見える","saw","seen","seeing","ABC"],
+ ["shake","振る","shook","shaken","shaking","ABC"],["show","見せる","showed","shown|showed","showing","ABC"],["sing","歌う","sang","sung","singing","ABC"],
+ ["sink","沈む","sank","sunk","sinking","ABC"],["speak","話す","spoke","spoken","speaking","ABC"],["steal","盗む","stole","stolen","stealing","ABC"],
+ ["swim","泳ぐ","swam","swum","swimming","ABC"],["take","取る","took","taken","taking","ABC"],["tear","裂く","tore","torn","tearing","ABC"],
+ ["throw","投げる","threw","thrown","throwing","ABC"],["wake","目覚める","woke","woken","waking","ABC"],["wear","着ている","wore","worn","wearing","ABC"],
+ ["write","書く","wrote","written","writing","ABC"]
+];
+
+
+// ===== 問題の組み立て =====
+const ITEMS = [];
+LESSONS.forEach(L => {
+  L.ex.forEach((e,i) => {
+    const [no,en,ja,key,ds,note] = e;
+    const it = {part:L.id, ord:i, no, en, ja, key, ds, note};
+    ITEMS.push(Object.assign({type:'step', id:`st${L.id}-${i}`}, it));
+    ITEMS.push(Object.assign({type:'full', id:`fu${L.id}-${i}`}, it));
+  });
+  L.fill.forEach((f,i) => ITEMS.push({type:'fill', id:`fi${L.id}-${i}`, part:L.id, ord:100+i, no:f[0], ja:f[1], q:f[2]}));
+  L.re.forEach((r,i) => ITEMS.push({type:'re', id:`re${L.id}-${i}`, part:L.id, ord:200+i, no:r[0], ja:r[1], pre:r[2], words:r[3], post:r[4]}));
+  L.comp.forEach((c,i) => ITEMS.push({type:'comp', id:`co${L.id}-${i}`, part:L.id, ord:300+i, no:c[0], ja:c[1], en:c[2], hint:c[3]}));
+});
+VERBS.forEach((v,i) => ITEMS.push({type:'verb', id:'vb'+v[0], part:'verb', ord:i, v}));
+const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+
+// ===== 共通 =====
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const norm = t => t.replace(/[’‘`]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const tok = t => norm(t).replace(/[.?!]+$/,'').split(' ').filter(Boolean);
+const loose = t => norm(t).toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+const SKEY = 'ronri2_kimatsu_settings';
+let settings = {rate:0.9, random:true, auto:true};
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch(e){}
+function saveSettings(){ settings.auto = document.getElementById('autoSpeak').checked; try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch(e){} }
+function seg(id, opts, key){ document.getElementById(id).innerHTML = opts.map(([v,l]) => `<button class="${settings[key]===v?'on':''}" onclick="setOpt('${key}',${JSON.stringify(v)})">${l}</button>`).join(''); }
+function renderSettings(){
+  seg('segRate', [[0.7,'0.7'],[0.85,'0.85'],[0.9,'0.9'],[0.95,'0.95'],[1,'1.0']], 'rate');
+  seg('segOrder', [[true,'ランダム'],[false,'ワーク順']], 'random');
+  document.getElementById('autoSpeak').checked = settings.auto;
+}
+function setOpt(k,v){ settings[k]=v; saveSettings(); renderSettings(); }
+
+const STORE = 'ronri2_kimatsu_wrong';
+function loadWrong(){ try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch(e){ return []; } }
+function saveWrong(a){ try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} }
+function addWrong(id){ const a = loadWrong(); if (!a.includes(id)) { a.push(id); saveWrong(a); } }
+function removeWrong(id){ saveWrong(loadWrong().filter(x=>x!==id)); }
+
+let sec = 'all', mode = null, queue = [], qi = 0, score = 0, answered = false, cur = null, mcTally = [0,0,0,0];
+const TABS = [{id:'all',name:'全範囲',sub:'L3・L4・L9'}].concat(LESSONS.map(L=>({id:L.id,name:L.name,sub:L.sub}))).concat([{id:'verb',name:'活用表',sub:'不規則動詞'}]);
+function inSec(it){ return sec==='all' ? true : it.part===sec; }
+const PART_ORDER = {'3-1':0,'3-2':1,'4':2,'9':3,'verb':4};
+function renderTabs(){ document.getElementById('secTabs').innerHTML = TABS.map(t => `<button class="sec-tab ${t.id===sec?'active':''}" onclick="setSec('${t.id}')">${t.name}<small>${t.sub}</small></button>`).join(''); }
+function setSec(s){ sec = s; renderTabs(); updateCounts(); }
+function updateCounts(){
+  ['step','fill','re','comp','full','verb'].forEach(m => {
+    const n = ITEMS.filter(it=>it.type===m && inSec(it)).length;
+    const el = document.getElementById('cnt-'+m);
+    el.textContent = n ? n+'問' : 'このタブにはありません'; el.classList.toggle('empty', !n);
+  });
+  const w = loadWrong().filter(id=>byId[id] && inSec(byId[id])).length;
+  const el = document.getElementById('cnt-wrong'); el.textContent = w ? w+'問' : 'まだありません'; el.className = 'mode-count ' + (w?'orange':'empty');
+}
+function startMode(m){
+  const list = m==='wrong' ? loadWrong().map(id=>byId[id]).filter(it=>it && inSec(it)) : ITEMS.filter(it=>it.type===m && inSec(it));
+  if (!list.length) return;
+  mode = m; queue = settings.random ? shuffle(list) : list.slice().sort((a,b)=>PART_ORDER[a.part]-PART_ORDER[b.part] || a.ord-b.ord);
+  qi = 0; score = 0; mcTally = [0,0,0,0];
+  document.getElementById('modeScreen').classList.remove('show');
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('qCard').style.display = 'block';
+  window.scrollTo({top:0}); showQ();
+}
+function backToMenu(){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('modeScreen').classList.add('show');
+  document.getElementById('scoreBadge').style.display = 'none';
+  updateCounts();
+}
+function updateProgress(){
+  document.getElementById('progText').textContent = `${qi+1} / ${queue.length}問`;
+  document.getElementById('progScore').textContent = `正解 ${score}`;
+  document.getElementById('progFill').style.width = (qi/queue.length*100)+'%';
+  const b = document.getElementById('scoreBadge'); b.style.display='block'; b.textContent = score+'点';
+}
+const TAGNAME = {step:'🪜 3段階', fill:'✏️ 穴埋め', re:'🔀 並べ替え', comp:'📝 英作文', full:'🖊️ 全部書く', verb:'🔤 活用'};
+function tagHtml(it){
+  if (it.type==='verb') return `<span class="q-tag">不規則動詞（${it.v[5]==='ABB'?'A-B-B型':'A-B-C型'}）</span>`;
+  const isEx = it.type==='step' || it.type==='full';
+  return `<span class="q-tag">Lesson ${it.part}　${isEx ? (/^\d/.test(it.no)?'例文 '+it.no : it.no==='C'?'Chart':it.no) : 'Exercises '+it.no}　${TAGNAME[it.type]}</span>`;
+}
+const SHOW = {};
+function showQ(){ answered = false; cur = queue[qi]; document.getElementById('nextBtn').classList.remove('show'); updateProgress(); SHOW[cur.type](); }
+function finishAnswer(ok, say){
+  answered = true;
+  if (ok) { score++; if (mode==='wrong') removeWrong(cur.id); } else addWrong(cur.id);
+  updateProgress(); document.getElementById('progFill').style.width = ((qi+1)/queue.length*100)+'%';
+  const nb = document.getElementById('nextBtn'); nb.classList.add('show'); nb.textContent = qi+1<queue.length ? '次へ →' : '結果を見る';
+  if (say && settings.auto) speak(say);
+}
+function nextQ(){ qi++; if (qi>=queue.length) return showResult(); showQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+function showResult(){
+  document.getElementById('qCard').style.display = 'none'; document.getElementById('nextBtn').classList.remove('show');
+  const pct = Math.round(score/queue.length*100);
+  const msg = pct===100 ? '全問正解！' : pct>=80 ? 'あと少し。間違えた問題は「要復習」に入っています。' : '間違えた問題は「要復習」に入りました。もう一周してみましょう。';
+  const r = document.getElementById('result');
+  r.innerHTML = `<div class="result-score">${score} / ${queue.length}</div><div class="result-msg">${msg}</div>
+    <button class="check-btn sub" onclick="startMode('${mode}')">もう一度</button>
+    <button class="check-btn" onclick="backToMenu();startMode('wrong')">要復習へ</button>`;
+  r.style.display = 'block';
+}
+function speakBtn(t){ return `<button class="speak-btn" onclick="speak(this.dataset.t)" data-t="${esc(t)}">🔊 読む</button>`; }
+function keyed(it){ const re = new RegExp('\\b'+reEsc(it.key)+'\\b'); return esc(it.en.replace(re,'\u0001')).replace('\u0001', `<span class="key">${esc(it.key)}</span>`); }
+function answerBlock(it){ return `<div class="ex-text">${keyed(it)}</div>${it.note?`<div class="q-note">${esc(it.note)}</div>`:''}${speakBtn(it.en)}`; }
+function diffHtml(user, correct){
+  const a = tok(user), b = tok(correct);
+  const eq = (x,y) => x.replace(/,/g,'').toLowerCase()===y.replace(/,/g,'').toLowerCase();
+  const n=a.length, m=b.length, L = Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for (let i=n-1;i>=0;i--) for (let j=m-1;j>=0;j--) L[i][j] = eq(a[i],b[j]) ? L[i+1][j+1]+1 : Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,out=[];
+  while (i<n && j<m) { if (eq(a[i],b[j])) { out.push(`<span class="d-ok">${esc(b[j])}</span>`); i++; j++; } else if (L[i+1][j]>=L[i][j+1]) out.push(`<span class="d-bad">${esc(a[i++])}</span>`); else out.push(`<span class="d-miss">${esc(b[j++])}</span>`); }
+  while (i<n) out.push(`<span class="d-bad">${esc(a[i++])}</span>`); while (j<m) out.push(`<span class="d-miss">${esc(b[j++])}</span>`);
+  return out.join(' ');
+}
+const sameSentence = (u, c) => loose(u).replace(/\bi'm\b/g,'i am') === loose(c).replace(/\bi'm\b/g,'i am');
+
+// ===== 4択（正解の位置が偏らないように） =====
+function balancedInsert(ans, wrongs){
+  const min = Math.min(...mcTally), c = [0,1,2,3].filter(p=>mcTally[p]===min), pos = c[Math.floor(Math.random()*c.length)]; mcTally[pos]++;
+  const o = shuffle(wrongs); o.splice(pos,0,ans); return o;
+}
+function choicesHtml(opts, ans, fn){ return `<div class="choices">${opts.map((o,k)=>`<button class="choice-btn" data-ok="${o===ans}" onclick="${fn}(this)"><span class="choice-label">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>`; }
+function markChoices(btn){ const ok = btn.dataset.ok==='true'; btn.parentNode.querySelectorAll('.choice-btn').forEach(b=>{ b.disabled=true; if (b.dataset.ok==='true') b.classList.add('correct'); }); if (!ok) btn.classList.add('wrong'); return ok; }
+
+// ===== 並べ替え（部品） =====
+let RE = null;
+function chunksOf(s){
+  const words = s.replace(/[.?!]$/,'').split(' ');
+  const target = words.length <= 9 ? words.length : Math.min(10, Math.ceil(words.length/2));
+  const size = words.length/target, out = [];
+  for (let k=0;k<target;k++) out.push(words.slice(Math.round(k*size), Math.round((k+1)*size)).join(' '));
+  return out.filter(Boolean);
+}
+function reHtml(order, pre, post){
+  let sh, t=0; do { sh = shuffle(order.map((c,k)=>k)); t++; } while (order.length>1 && sh.every((v,k)=>order[v]===order[k]) && t<30);
+  RE = {order, picked:[], done:false};
+  return `<div class="rearrange-target" id="tgt">${pre?`<span class="fixed-txt">${esc(pre)}</span>`:''}</div>
+    ${post?`<div style="text-align:right;color:var(--gray-600);font-size:15px;margin-top:4px">… ${esc(post)}</div>`:''}
+    <div class="rearrange-pool" id="pool">${sh.map(k=>`<button class="word-chip" data-k="${k}" onclick="pickChip(this)">${esc(order[k])}</button>`).join('')}</div>
+    <div class="actions" id="reAct"><button class="action-btn" onclick="undoChip()">↩ 1つ戻す</button><button class="action-btn" onclick="resetChips()">やり直し</button></div>
+    <button class="check-btn" id="chkR" onclick="checkChips()" disabled>答え合わせ</button>`;
+}
+const chipsIn = () => [...document.getElementById('tgt').querySelectorAll('.word-chip')];
+function pickChip(b){ if (RE.done) return; RE.picked.push(+b.dataset.k); b.classList.add('in-target'); document.getElementById('tgt').appendChild(b); b.onclick=()=>removeChip(b); syncRE(); }
+function removeChip(b){ if (RE.done) return; RE.picked.splice(RE.picked.lastIndexOf(+b.dataset.k),1); b.classList.remove('in-target'); b.onclick=()=>pickChip(b); document.getElementById('pool').appendChild(b); syncRE(); }
+function undoChip(){ const c = chipsIn(); if (c.length) removeChip(c[c.length-1]); }
+function resetChips(){ while (chipsIn().length) undoChip(); }
+function syncRE(){ const full = RE.picked.length===RE.order.length; document.getElementById('chkR').disabled=!full; document.getElementById('tgt').classList.toggle('filled', full); }
+function checkChips(){
+  if (RE.done) return; RE.done = true;
+  const kids = chipsIn(); const ok = kids.every((c,i)=>RE.order[+c.dataset.k].toLowerCase()===RE.order[i].toLowerCase());
+  kids.forEach((c,i)=>{ c.disabled=true; c.classList.remove('in-target'); c.classList.add(RE.order[+c.dataset.k].toLowerCase()===RE.order[i].toLowerCase()?'ok':'ng'); });
+  document.getElementById('chkR').style.display='none'; document.getElementById('reAct').style.display='none';
+  RE.onDone(ok);
+}
+
+// ===== 全文タイピング（部品） =====
+let TYPE_DONE = null;
+function typeHtml(hint){ return `${hint?`<div class="q-note">ヒント：${esc(hint)}</div>`:''}<textarea class="write-in" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="英文をまるごと書く（ピリオドはなくてもOK）"></textarea><button class="check-btn" id="chkT" onclick="checkType()">答え合わせ</button>`; }
+function checkType(){
+  const v = document.getElementById('ans').value, ok = sameSentence(v, cur.en);
+  document.getElementById('ans').disabled = true; document.getElementById('chkT').style.display='none';
+  TYPE_DONE(ok, ok ? '' : `<div class="ex-label">あなたの答えとの比べ（赤＝違う語・余分な語、オレンジ＝抜けた語）</div><div class="diff-line">${v.trim()?diffHtml(v, cur.en):'（空欄）'}</div>`);
+}
+
+// ===== 3段階 =====
+let STEP = null;
+function blankHtml(it){ const re = new RegExp('\\b'+reEsc(it.key)+'\\b'); return esc(it.en.replace(re,'\u0001')).replace('\u0001','<span class="blank-box">（　　）</span>'); }
+function stepBar(){ return `<div class="steps">${['① 4択','② 並べ替え','③ タイピング'].map((n,k)=>`<div class="step ${k===STEP.k?'now':''} ${STEP.res[k]===true?'done-ok':''} ${STEP.res[k]===false?'done-ng':''}">${n}${STEP.res[k]===true?' ⭕':STEP.res[k]===false?' ❌':''}</div>`).join('')}</div>`; }
+SHOW.step = function(){ STEP = {k:0, res:[]}; renderStep(); };
+function renderStep(){
+  const it = cur, card = document.getElementById('qCard');
+  const head = `${tagHtml(it)}${stepBar()}<div class="q-ja">${esc(it.ja)}</div>`;
+  if (STEP.k===0) card.innerHTML = `${head}<div class="q-en">${blankHtml(it)}</div>${choicesHtml(balancedInsert(it.key, it.ds), it.key, 'pickStep')}<div class="explanation" id="ex"></div>`;
+  else if (STEP.k===1) { card.innerHTML = `${head}<div class="q-note">今度は文全体を組み立てよう</div>${reHtml(chunksOf(it.en),'','')}<div class="explanation" id="ex"></div>`; RE.onDone = ok => stepDone(ok, ok?'⭕ 正解':'❌ 赤いカードから順番がずれています',''); }
+  else { card.innerHTML = `${head}<div class="q-note">最後は何も見ないで、英文をまるごと書こう</div>${typeHtml(it.note)}<div class="explanation" id="ex"></div>`; TYPE_DONE = (ok,d)=>stepDone(ok, ok?'⭕ 完璧！':'❌ もう少し', d); document.getElementById('ans').focus(); }
+}
+function pickStep(btn){ if (STEP.res[0]!==undefined) return; const ok = markChoices(btn); stepDone(ok, ok?'⭕ 正解':'❌ 正解は「'+esc(cur.key)+'」',''); }
+function stepDone(ok, msg, extra){
+  STEP.res[STEP.k] = ok; document.querySelector('.steps').outerHTML = stepBar();
+  const ex = document.getElementById('ex'), last = STEP.k===2;
+  ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${msg}</div>${extra}${answerBlock(cur)}
+    ${last?'':`<button class="check-btn sub" onclick="STEP.k++;renderStep();window.scrollTo({top:0,behavior:'smooth'})">次のステップへ →</button>`}`;
+  ex.classList.add('show');
+  if (settings.auto) speak(cur.en);
+  if (last) { const all = STEP.res.every(r=>r===true); finishAnswer(all, null); if (!all) ex.insertAdjacentHTML('afterbegin','<div class="q-note" style="color:var(--red);margin:0 0 6px">どこかのステップで間違えたので「要復習」に入りました。</div>'); }
+}
+
+// ===== 例文を全部書く =====
+SHOW.full = function(){
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}<div class="q-ja">${esc(cur.ja)}</div>${typeHtml(cur.note)}<div class="explanation" id="ex"></div>`;
+  TYPE_DONE = (ok,d) => { const ex = document.getElementById('ex'); ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 完璧！':'❌ もう少し'}</div>${d}<div class="ex-label">正しい英文</div>${answerBlock(cur)}`; ex.classList.add('show'); finishAnswer(ok, cur.en); };
+  document.getElementById('ans').focus();
+};
+
+// ===== Exercises 穴埋め =====
+const fillAnswer = q => q.replace(/\[\[([^\]]+)\]\]/g, (_,a)=>a.split('|')[0]);
+SHOW.fill = function(){
+  let k = 0;
+  const html = esc(cur.q).replace(/\[\[([^\]]+)\]\]/g, (_,a) => {
+    const alts = a.split('|'), w = Math.max(...alts.map(x=>x.length));
+    return `<input class="fill-in" data-a="${esc(a)}" style="width:${Math.max(4,w+1)*0.62+1}em" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+  });
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}<div class="q-ja">${esc(cur.ja)}</div><div class="q-en">${html}</div>
+    <button class="check-btn" id="chk" onclick="checkFill()">答え合わせ</button><div class="explanation" id="ex"></div>`;
+  const ins = [...document.querySelectorAll('.fill-in')];
+  ins.forEach((el,i)=>el.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); if (answered) nextQ(); else if (i<ins.length-1) ins[i+1].focus(); else checkFill(); } }));
+  ins[0].focus();
+};
+function checkFill(){
+  if (answered) return; let all = true;
+  document.querySelectorAll('.fill-in').forEach(el => {
+    const alts = el.dataset.a.split('|'), v = norm(el.value);
+    const ok = alts.some(a => loose(a)===loose(v) && a!=='' ) || (v==='' && alts.includes(''));
+    el.disabled = true;
+    if (ok) el.classList.add('ok'); else { all = false; el.classList.add('ng'); if (!v) el.value='（空欄）'; el.insertAdjacentHTML('afterend', `<span class="fix">${esc(alts[0])}</span>`); }
+  });
+  document.getElementById('chk').style.display='none';
+  const full = fillAnswer(cur.q), ex = document.getElementById('ex');
+  const altNote = cur.q.includes('|') ? `<div class="ex-label">※ 別の言い方も正解にしています</div>` : '';
+  ex.innerHTML = `<div class="ex-correct ${all?'':'wrong-flag'}">${all?'⭕ 正解':'❌ 赤いところを確認しよう'}</div><div class="ex-text">${esc(full)}</div>${altNote}${speakBtn(full)}`;
+  ex.classList.add('show'); finishAnswer(all, full);
+}
+
+// ===== 並べ替え（Expressions） =====
+SHOW.re = function(){
+  const order = cur.words.map((w,i)=> i===0 && !cur.pre && w!=='I' ? w : w);
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}<div class="q-ja">${esc(cur.ja)}</div>${reHtml(order, cur.pre, cur.post)}<div class="explanation" id="ex"></div>`;
+  RE.onDone = ok => {
+    const full = [cur.pre, cur.words.join(' '), cur.post].filter(Boolean).join(' ').replace(/ \./,'.').replace(/ ,/,',');
+    const sentence = full.charAt(0).toUpperCase()+full.slice(1);
+    const ex = document.getElementById('ex');
+    ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 赤いカードから順番がずれています'}</div>
+      <div class="ex-text">${esc(sentence)}</div>
+      <div class="q-note">テストの答え方：（　）の中の <b>2番目＝${esc(cur.words[1])}</b>、<b>4番目＝${esc(cur.words[3])}</b></div>${speakBtn(sentence)}`;
+    ex.classList.add('show'); finishAnswer(ok, sentence);
+  };
+};
+
+// ===== 英作文（自己採点つき） =====
+SHOW.comp = function(){
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}<div class="q-ja">${esc(cur.ja)}</div>${typeHtml(cur.hint)}<div class="explanation" id="ex"></div>`;
+  TYPE_DONE = (ok, d) => {
+    const ex = document.getElementById('ex');
+    ex.innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 模範解答と同じ！':'模範解答と比べてみよう'}</div>${d}<div class="ex-label">模範解答</div><div class="ex-text">${esc(cur.en)}</div>${speakBtn(cur.en)}
+      ${ok?'':`<div class="ex-label">別の言い方で合っていそうなら⭕、間違えていたら❌</div><div class="self-btns"><button class="self-ok" onclick="selfGrade(true)">⭕ 合っていた</button><button class="self-ng" onclick="selfGrade(false)">❌ 間違えた</button></div>`}`;
+    ex.classList.add('show');
+    if (ok) finishAnswer(true, cur.en);
+  };
+  document.getElementById('ans').focus();
+};
+function selfGrade(ok){ if (answered) return; document.querySelector('.self-btns').innerHTML = `<div class="ex-correct ${ok?'':'wrong-flag'}" style="margin:0">${ok?'⭕ 正解にしました':'❌ 要復習に入れました'}</div>`; finishAnswer(ok, cur.en); }
+
+// ===== 不規則動詞 =====
+SHOW.verb = function(){
+  const v = cur.v;
+  document.getElementById('qCard').innerHTML = `${tagHtml(cur)}<div class="q-big">${esc(v[0])}　<span style="font-size:16px;color:var(--gray-600)">（${esc(v[1])}）</span></div>
+    <div class="verb-grid">
+      <span>過去形</span><input class="write-in" data-a="${v[2]}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <span>過去分詞形</span><input class="write-in" data-a="${v[3]}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <span>ing形</span><input class="write-in" data-a="${v[4]}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="check-btn" id="chk" onclick="checkVerb()">答え合わせ</button><div class="explanation" id="ex"></div>`;
+  const ins = [...document.querySelectorAll('.verb-grid input')];
+  ins.forEach((el,i)=>el.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); if (answered) nextQ(); else if (i<2) ins[i+1].focus(); else checkVerb(); } }));
+  ins[0].focus();
+};
+function checkVerb(){
+  if (answered) return; let all = true; const tips = [];
+  document.querySelectorAll('.verb-grid input').forEach((el,i) => {
+    const alts = el.dataset.a.split('|'), v = norm(el.value).toLowerCase(), ok = alts.includes(v);
+    el.disabled = true; el.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; el.style.background = ok ? 'var(--green-light)' : 'var(--red-light)';
+    if (!ok) { all = false; if (i===2 && v && cur.v[2] && v.startsWith(cur.v[2]) ) tips.push('ing形は過去形からではなく、原形から作ります。'); }
+  });
+  const v = cur.v, ing = v[4], base = v[0];
+  if (/ing$/.test(ing) && base.endsWith('e') && !base.endsWith('ee') && ing === base.slice(0,-1)+'ing') tips.push(`e で終わる語は e を取って ing：${base} → ${ing}`);
+  if (ing === base + base.slice(-1) + 'ing') tips.push(`最後の字を重ねて ing：${base} → ${ing}`);
+  if (base.endsWith('ie')) tips.push(`ie で終わる語は y に変えて ing：${base} → ${ing}`);
+  document.getElementById('chk').style.display='none';
+  const ex = document.getElementById('ex');
+  ex.innerHTML = `<div class="ex-correct ${all?'':'wrong-flag'}">${all?'⭕ 3つとも正解':'❌ 正しい形'}</div>
+    <div class="ex-text"><b>${esc(v[0])}</b> － ${esc(v[2])} － ${esc(v[3].split('|')[0])} － ${esc(v[4])}</div>
+    ${v[3].includes('|')?`<div class="ex-label">※ ${esc(v[3].split('|')[1])} も正解</div>`:''}
+    ${tips.length&&!all?`<div class="q-note">${tips.map(esc).join('<br>')}</div>`:''}
+    ${speakBtn(`${v[0]}, ${v[2]}, ${v[3].split('|')[0]}`)}`;
+  ex.classList.add('show'); finishAnswer(all, `${v[0]}, ${v[2]}, ${v[3].split('|')[0]}`);
+}
+
+// ===== 読み上げ（Safari・iPhone対策ずみ） =====
+const IS_SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+const PREFERRED_VOICES = ['Samantha','サマンサ','Google US English','Microsoft Aria','Microsoft Jenny','Karen','カレン','Moira','モイラ','Tessa','テッサ','Google UK English Female','Serena','セリーナ'];
+const NOVELTY = /Albert|Bad ?News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good ?News|Hysterical|Jester|Organ|Princess|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Eddy|Flo|Reed|Sandy|eloquence|アルバート|バッド|バーッ|ベル|ブーイング|ボイン|泡|チェロ|錯乱|グッド|ヒステリ|道化|オルガン|プリンセス|スーパースター|トリノイド|ささやき|囁き|震え|ザーボックス|ジュニア|ラルフ|フレッド|キャシー|おばあ|おじい|ロッコ|シェリー|エディ|フロー|リード|サンディ/i;
+const AUTO = '__auto__';
+let voice = null;
+function pickVoice(){
+  const sel = document.getElementById('voiceSel');
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) && !NOVELTY.test(v.name) && !NOVELTY.test(v.voiceURI||''));
+  let saved = null; try { saved = localStorage.getItem('ronri2_voice3'); } catch(e){}
+  if (saved===AUTO || (!saved && IS_SAFARI) || !vs.length) voice = null;
+  else voice = vs.find(v=>v.name===saved) || PREFERRED_VOICES.map(n => vs.find(v => v.name.startsWith(n) || (v.voiceURI||'').includes(n))).find(v=>v) || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0];
+  sel.innerHTML = `<option value="${AUTO}">端末におまかせ</option>` + vs.map(v=>`<option value="${esc(v.name)}" ${v===voice?'selected':''}>${esc(v.name.replace(/\s*\(.*\)/,''))}</option>`).join('');
+  if (!voice) sel.value = AUTO;
+}
+function setVoice(name){ voice = name===AUTO ? null : (speechSynthesis.getVoices().find(v=>v.name===name) || voice); try { localStorage.setItem('ronri2_voice3', name); } catch(e){} speak('Hello. This is how I sound.'); }
+let lastUtter = null;
+function makeUtter(text){ const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang.replace('_','-') : 'en-US'; u.rate = settings.rate; if (voice) u.voice = voice; lastUtter = u; return u; }
+function speak(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  const ss = speechSynthesis, u = makeUtter(text);
+  if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(()=>{ ss.resume(); ss.speak(u); }, 150); } else { ss.resume(); ss.speak(u); }
+}
+let speechUnlocked = false;
+document.addEventListener('click', () => { if (speechUnlocked || !('speechSynthesis' in window)) return; speechUnlocked = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }, true);
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+else document.getElementById('voiceSel').innerHTML = '<option>この端末は読み上げ非対応</option>';
+
+document.addEventListener('keydown', e => { if (e.key==='Enter' && answered && !['TEXTAREA','INPUT'].includes(document.activeElement.tagName)) nextQ(); });
+renderTabs(); renderSettings(); updateCounts();
+</script>
+</body>
+</html>

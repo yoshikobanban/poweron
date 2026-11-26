@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地理総合 2学期期末 書いて覚えるPRO</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --main: #0369A1; --main-light: #F0F9FF; --main-mid: #BAE6FD;
+  --green: #16A34A; --green-light: #F0FDF4;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --orange: #EA580C; --orange-light: #FFF7ED;
+  --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-400: #9CA3AF;
+  --gray-600: #4B5563; --gray-800: #1F2937; --gray-900: #111827;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif; background: #EEF6FB; min-height: 100vh; padding: 16px; color: var(--gray-900); }
+.container { max-width: 640px; margin: 0 auto; }
+.card { background: white; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.header { padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.header-title { font-size: 17px; font-weight: 700; color: var(--main); }
+.header-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.score-badge { background: var(--main); color: white; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; display: none; }
+.sec-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.sec-tab { min-width: 0; padding: 8px 2px; border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sec-tab small { display: block; font-size: 10px; font-weight: 400; color: var(--gray-400); margin-top: 2px; }
+.sec-tab.active { background: var(--main); color: white; border-color: var(--main); }
+.sec-tab.active small { color: #E0F2FE; }
+.tts-bar { padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: var(--gray-600); display: flex; flex-direction: column; gap: 8px; }
+.tts-row { display: flex; align-items: center; gap: 10px; }
+.tts-bar select { flex: 1; min-width: 0; padding: 6px 8px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; background: white; }
+.tts-bar input[type=range] { flex: 1; }
+.tts-bar label { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.mode-screen { display: none; } .mode-screen.show { display: block; }
+.mode-card { padding: 16px 18px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; border: 2px solid transparent; display: flex; gap: 14px; align-items: flex-start; }
+.mode-card:hover { border-color: var(--main); transform: translateY(-2px); }
+.mode-card.main-mode { border-color: var(--orange); }
+.mode-icon { font-size: 28px; line-height: 1; }
+.mode-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.mode-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.mode-count { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+.mode-count.orange { background: var(--orange-light); color: var(--orange); }
+.mode-count.empty { background: var(--gray-100); color: var(--gray-400); }
+.reco { display: inline-block; background: var(--orange); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.star { display: inline-block; background: var(--red); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.quiz-area { display: none; }
+.progress-wrap { padding: 12px 18px; margin-bottom: 12px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-600); margin-bottom: 8px; }
+.progress-bar { background: var(--gray-200); border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-fill { background: var(--main); height: 8px; border-radius: 4px; transition: width 0.4s ease; }
+.question-card { padding: 20px; margin-bottom: 12px; }
+.q-tag { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.q-tag.star-tag { background: var(--red-light); color: var(--red); margin-left: 4px; }
+.q-ja { font-size: 15px; color: var(--gray-800); padding: 10px 12px; background: var(--gray-50); border-radius: var(--radius-sm); line-height: 1.7; }
+.q-big { font-size: 20px; font-weight: 700; line-height: 1.6; padding: 6px 0 2px; }
+.q-note { font-size: 13px; color: var(--main); margin-top: 8px; line-height: 1.6; }
+.mushi { font-size: 18px; line-height: 2.4; margin-top: 14px; }
+.mushi input { font-family: 'Courier New', monospace; font-size: 17px; padding: 3px 6px; border: none; border-bottom: 3px solid var(--main); background: var(--main-light); border-radius: 4px 4px 0 0; outline: none; color: var(--gray-900); }
+.mushi input:focus { background: #CCFBF1; }
+.mushi input.ok { border-bottom-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+.mushi input.ng { border-bottom-color: var(--red); background: var(--red-light); color: var(--red); text-decoration: line-through; }
+.fix { color: var(--green); font-weight: 700; font-size: 15px; margin: 0 2px; }
+.hint-len { font-size: 11px; color: var(--gray-400); vertical-align: super; margin-left: 1px; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.choice-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 16px; color: var(--gray-800); cursor: pointer; text-align: left; width: 100%; }
+.choice-btn:hover:not(:disabled) { border-color: var(--main); background: var(--main-light); }
+.choice-btn:disabled { cursor: default; }
+.choice-label { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100); font-weight: 700; font-size: 13px; color: var(--gray-600); flex-shrink: 0; }
+.choice-btn.correct { border-color: var(--green); background: var(--green-light); }
+.choice-btn.correct .choice-label { background: var(--green); color: white; }
+.choice-btn.wrong { border-color: var(--red); background: var(--red-light); }
+.choice-btn.wrong .choice-label { background: var(--red); color: white; }
+.write-in { width: 100%; margin-top: 14px; padding: 12px; font-family: 'Courier New', monospace; font-size: 17px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); outline: none; line-height: 1.6; resize: vertical; }
+.write-in:focus { border-color: var(--main); }
+textarea.write-in { min-height: 96px; }
+.rearrange-target { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 12px; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); margin-top: 14px; align-items: flex-start; }
+.rearrange-target.filled { border-style: solid; background: var(--orange-light); border-color: var(--orange); }
+.rearrange-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.word-chip { padding: 9px 13px; background: white; border: 2px solid var(--gray-200); border-radius: 20px; font-size: 16px; font-family: inherit; cursor: pointer; color: var(--gray-800); }
+.word-chip:hover:not(:disabled) { border-color: var(--orange); }
+.word-chip.in-target { background: var(--orange); color: white; border-color: var(--orange); }
+.word-chip.ok { background: var(--green); border-color: var(--green); color: white; }
+.word-chip.ng { background: var(--red); border-color: var(--red); color: white; }
+.word-chip:disabled { cursor: default; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.action-btn { flex: 1; padding: 10px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--gray-600); cursor: pointer; }
+.check-btn { width: 100%; margin-top: 12px; padding: 13px; background: var(--orange); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+.explanation { display: none; margin-top: 14px; padding: 14px; background: #F4FAFE; border-left: 4px solid var(--main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.explanation.show { display: block; }
+.ex-correct { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.ex-correct.wrong-flag { color: var(--red); }
+.ex-text { font-size: 15px; color: var(--gray-800); line-height: 1.8; }
+.ex-label { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+.diff-line { font-family: 'Courier New', monospace; font-size: 15px; line-height: 1.9; margin-top: 4px; word-break: break-word; }
+.d-ok { color: var(--gray-800); }
+.d-bad { color: var(--red); text-decoration: line-through; font-weight: 700; }
+.d-miss { color: white; background: var(--orange); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.d-good { color: var(--green); font-weight: 700; }
+.speak-btn { border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: 20px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.next-btn { display: none; width: 100%; margin-top: 12px; padding: 14px; background: var(--main); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.next-btn.show { display: block; }
+.back-link { text-align: center; margin-top: 14px; }
+.back-link a { color: var(--gray-400); font-size: 13px; cursor: pointer; text-decoration: underline; }
+.result { display: none; padding: 26px 20px; text-align: center; }
+.result-score { font-size: 44px; font-weight: 700; color: var(--main); }
+.result-msg { font-size: 15px; color: var(--gray-600); margin: 10px 0 18px; line-height: 1.7; }
+.note-card { padding: 12px 16px; margin-top: 4px; font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+.diff-line.jp { font-family: inherit; font-size: 20px; letter-spacing: 2px; }
+.write-in { font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card header">
+    <div style="flex:1">
+      <div class="header-title">地理総合 2学期期末 書いて覚えるPRO</div>
+      <div class="header-sub">地形図の読み方（尾根と谷〜）・大地形・プレートの境界</div>
+    </div>
+    <div class="score-badge" id="scoreBadge">0点</div>
+  </div>
+
+  <div class="sec-tabs" id="secTabs"></div>
+
+  <div class="mode-screen show" id="modeScreen">
+    <div class="card mode-card" onclick="startMode('mc')">
+      <div class="mode-icon">📝</div>
+      <div>
+        <div class="mode-title">4択</div>
+        <div class="mode-desc">問題文を読んで用語を選びます。まずはここで全部選べるように。</div>
+        <span class="mode-count" id="cnt-mc"></span>
+      </div>
+    </div>
+    <div class="card mode-card main-mode" onclick="startMode('kw')">
+      <div class="mode-icon">✍️</div>
+      <div>
+        <div class="mode-title">書いて答える<span class="reco">いちばん大事</span></div>
+        <div class="mode-desc">選択肢なしで、用語を入力します（漢字・カタカナ・数字）。1字でも違えば×。困ったら「よみがなヒント」。</div>
+        <span class="mode-count orange" id="cnt-kw"></span>
+      </div>
+    </div>
+    <span id="cnt-order" style="display:none"></span>
+    <div class="card mode-card" onclick="startMode('wrong')">
+      <div class="mode-icon">🔁</div>
+      <div>
+        <div class="mode-title">苦手復習</div>
+        <div class="mode-desc">これまでに間違えた問題だけ。正解すると苦手リストから消えます。</div>
+        <span class="mode-count" id="cnt-wrong"></span>
+      </div>
+    </div>
+    <div class="card note-card">ノートの「期末」の印（尾根と谷）から「期末ここまで」（プレートの境界）までで作っています。</div>
+  </div>
+
+  <div class="quiz-area" id="quizArea">
+    <div class="card progress-wrap">
+      <div class="progress-info"><span id="progText"></span><span id="progScore"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <div class="card question-card" id="qCard"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">次へ →</button>
+    <div class="card result" id="result"></div>
+    <div class="back-link"><a onclick="backToMenu()">← メニューに戻る</a></div>
+  </div>
+</div>
+
+<script>
+// [プリント, 種類, 問題, 答え, よみがな, 別解(配列), オプション]
+// 種類は4択の選択肢をそろえるため。opt: 'mconly'=4択だけ, 'star'=先生の重要マーク
+const RAW = [
+ // ===== 1 地形図の読み方 =====
+ [1,'地形','等高線が低い方に突き出しているところ','尾根','おね'],
+ [1,'地形','等高線が高い方にくい込んでいるところ','谷','たに'],
+ [1,'地形','尾根は、雨水を分ける境目なので何と呼ばれるか','分水界','ぶんすいかい'],
+ [1,'地形','谷に集まった水の流れのまとまり','水系','すいけい'],
+ [1,'地形','等高線の間隔が広い（粗い）と、傾斜はどうなっているか','緩やか','ゆるやか',['ゆるやか','傾斜が緩やか']],
+ [1,'地形','等高線の間隔がせまい（密）と、傾斜はどうなっているか','急','きゅう',['傾斜が急']],
+ [1,'地形','地形を縦に切った断面を表した図','断面図','だんめんず'],
+ [1,'計算','勾配（tanθ）を求める式：標高差 ÷ 何','距離','きょり',['水平距離']],
+ [1,'計算','2万5千分の1の地形図で4cmの長さは、実際には何m','1000m','',['1000','1km']],
+ [1,'計算','2万5千分の1の地形図で、方眼4mmの長さは実際に何km','0.1km','',['0.1','100m']],
+ [1,'計算','メッシュ法の面積の式：（全部入っている方眼 a ＋ 一部入っている方眼 b ÷ 2）× 何','方眼1つの面積','',['c','方眼の面積']],
+ [1,'計算','a＝20個、b＝23個、方眼1つ＝0.01km²のときの面積','0.315km²','',['0.315','0.315km2']],
+ [1,'計算','メッシュ法で面積を求める方法の名前','メッシュ法',''],
+ [1,'地形','川の下流に向かって右側の岸','右岸','うがん'],
+ [1,'地形','川の下流に向かって左側の岸','左岸','さがん'],
+ [1,'地形','社会情勢の変化で廃止された地図記号の例（○○畑）','桑畑','くわばたけ',['桑']],
+ // ===== 2 大地形 =====
+ [2,'地球','陸地が最も多く入るように地球を半分に分けた半球','陸半球','りくはんきゅう'],
+ [2,'地球','陸半球の中心にあるフランスの都市','ナント',''],
+ [2,'地球','海洋が占める割合が最大になる半球','水半球','すいはんきゅう'],
+ [2,'地球','水半球の中心（ナントの対蹠点）にある島々','アンティポディーズ諸島','',['アンティポディーズ']],
+ [2,'地球','地球の正反対側の地点','対蹠点','たいせきてん'],
+ [2,'地球','地球の海と陸の比（海：陸）','7:3','',['7：3','7対3']],
+ [2,'大地形','先カンブリア時代に造山運動があり、長年の侵食で平坦になった地形','安定陸塊','あんていりくかい'],
+ [2,'大地形','安定陸塊が分布するのは、プレートのどこか','中央','ちゅうおう',['プレートの中央']],
+ [2,'大地形','安定陸塊のうち、古い地層が水平に堆積した台地状の地形','卓状地','たくじょうち'],
+ [2,'大地形','安定陸塊のうち、先カンブリア時代の岩盤が盾をふせたように表面に出ている地形','楯状地','たてじょうち'],
+ [2,'大地形','卓状地が侵食されてできた平野','構造平野','こうぞうへいや'],
+ [2,'大地形','楯状地が侵食されてできた平らな地形','準平原','じゅんへいげん'],
+ [2,'大地形','準平原の中に、かたい岩が侵食されずに残った丘','残丘','ざんきゅう'],
+ [2,'大地形','構造平野で、かたい層が残ってできた片側が急、片側がゆるやかな丘陵','ケスタ',''],
+ [2,'大地形','ケスタが見られるフランスの盆地（ぶどう→ワイン）','パリ盆地','ぱりぼんち'],
+ [2,'大地形','卓状地に見られる、頂上が平らなテーブル状の台地（大きい方）','メサ',''],
+ [2,'大地形','メサがさらに侵食されて小さくなった塔状の丘','ビュート',''],
+ [2,'大地形','地表が風や雨・川などで削られること','侵食','しんしょく'],
+ [2,'大地形','古生代の造山運動で生じ、長期間の侵食でなだらかな山地','古期造山帯','こきぞうざんたい'],
+ [2,'山脈','古期造山帯：アメリカの山脈','アパラチア山脈','',['アパラチア']],
+ [2,'山脈','古期造山帯：ロシアの山脈','ウラル山脈','',['ウラル']],
+ [2,'山脈','古期造山帯：北ヨーロッパの山脈','スカンディナヴィア山脈','',['スカンディナビア山脈','スカンディナヴィア','スカンディナビア']],
+ [2,'山脈','古期造山帯：オーストラリアの山脈','グレートディヴァイディング山脈','',['グレートディバイディング山脈','グレートディヴァイディング','グレートディバイディング']],
+ [2,'資源','古期造山帯に多い資源','石炭','せきたん'],
+ [2,'大地形','中生代以降、現在に至るまで激しい造山運動が続き、険しく長大な山脈がある地域','新期造山帯','しんきぞうざんたい'],
+ [2,'大地形','新期造山帯は何帯・火山帯と重なるか','地震帯','じしんたい'],
+ [2,'造山帯','ヨーロッパからヒマラヤに続く新期造山帯','アルプス＝ヒマラヤ造山帯','',['アルプス=ヒマラヤ造山帯','アルプスヒマラヤ造山帯','アルプス・ヒマラヤ造山帯']],
+ [2,'造山帯','ロッキー山脈・アンデス山脈・日本を含む新期造山帯','環太平洋造山帯','かんたいへいようぞうざんたい'],
+ [2,'山脈','環太平洋造山帯：北アメリカの山脈','ロッキー山脈','',['ロッキー']],
+ [2,'山脈','環太平洋造山帯：南アメリカの山脈','アンデス山脈','',['アンデス']],
+ // ===== 3 プレートの境界 =====
+ [3,'境界','プレートが離れていく境界','広がる境界','ひろがるきょうかい'],
+ [3,'境界','広がる境界の海底にできる大山脈','海嶺','かいれい'],
+ [3,'境界','広がる境界が陸上にある不確かな境界（くぼんだ帯状の地形）','地溝帯','ちこうたい'],
+ [3,'境界','アフリカ大地溝帯の別名','グレートリフトヴァレー','',['グレートリフトバレー']],
+ [3,'境界','プレートどうしが近づく境界','狭まる境界','せばまるきょうかい'],
+ [3,'境界','狭まる境界で、海のプレートが沈み込んでできる深い溝','海溝','かいこう'],
+ [3,'境界','陸のプレートどうしがぶつかってできた山脈','ヒマラヤ山脈','',['ヒマラヤ']],
+ [3,'境界','プレートどうしが横にずれる境界','ずれる境界','ずれるきょうかい'],
+ [3,'境界','アメリカにある、ずれる境界の断層','サンアンドレアス断層','',['サンアンドレアス']]
+];
+// 年代並べ替え用
+const EVENTS = [];
+
+const ITEMS = [];
+RAW.forEach((r,i) => {
+  const [no,cat,q,a,yomi,alts,opt] = r;
+  const base = {no, cat, q, a, yomi, alts: alts||[], star: opt==='star'};
+  ITEMS.push(Object.assign({type:'mc', id:'mc'+i}, base));
+  if (opt!=='mconly') ITEMS.push(Object.assign({type:'kw', id:'kw'+i}, base));
+});
+const ORDER_SETS = [];
+[].forEach(no => {
+  const pool = EVENTS.filter(e => no==='all' || e[2]===no);
+  const n = no==='all' ? 10 : 6;
+  for (let k=0;k<n;k++) ORDER_SETS.push({type:'order', id:'od'+no+'-'+k, no: no==='all'?0:no, pool});
+});
+const byId = Object.fromEntries(ITEMS.concat(ORDER_SETS).map(x=>[x.id,x]));
+
+let sec='all', mode=null, queue=[], qi=0, score=0, answered=false, cur=null, mcTally=[0,0,0,0];
+const STORE='chiri_kimatsu_wrong';
+function loadWrong(){ try { return JSON.parse(localStorage.getItem(STORE))||[]; } catch(e){ return []; } }
+function saveWrong(a){ try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} }
+function addWrong(id){ const a=loadWrong(); if(!a.includes(id)){ a.push(id); saveWrong(a); } }
+function removeWrong(id){ saveWrong(loadWrong().filter(x=>x!==id)); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inSec(it){ if (sec==='all') return it.type!=='order' || it.no===0; return it.no===+sec; }
+
+const TABS=[{id:'all',name:'全範囲',sub:'期末範囲'},{id:'1',name:'地形図',sub:'尾根と谷・計算'},{id:'2',name:'大地形',sub:'陸塊・造山帯'},{id:'3',name:'プレート',sub:'3つの境界'}];
+function renderTabs(){ document.getElementById('secTabs').innerHTML = TABS.map(t=>`<button class="sec-tab ${t.id===sec?'active':''}" onclick="setSec('${t.id}')">${t.name}<small>${t.sub}</small></button>`).join(''); }
+function setSec(s){ sec=s; renderTabs(); updateCounts(); }
+function listFor(m){ return m==='order' ? ORDER_SETS.filter(inSec) : ITEMS.filter(it=>it.type===m && inSec(it)); }
+function updateCounts(){
+  ['mc','kw','order'].forEach(m=>{ const n=listFor(m).length; const el=document.getElementById('cnt-'+m); el.textContent = n? n+'問' : 'この範囲にはありません'; el.className='mode-count '+(m==='kw'?'orange':'')+(n?'':' empty'); });
+  const w = loadWrong().filter(id=>byId[id] && (sec==='all' || byId[id].no===+sec)).length;
+  const el=document.getElementById('cnt-wrong'); el.textContent = w? w+'問' : 'まだありません'; el.className='mode-count '+(w?'orange':'empty');
+}
+function startMode(m){
+  const list = m==='wrong' ? loadWrong().map(id=>byId[id]).filter(it=>it && (sec==='all'||it.no===+sec)) : listFor(m);
+  if (!list.length) return;
+  mode=m; queue=shuffle(list); qi=0; score=0; mcTally=[0,0,0,0];
+  document.getElementById('modeScreen').classList.remove('show');
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('qCard').style.display='block';
+  showQ();
+}
+function backToMenu(){ document.getElementById('quizArea').style.display='none'; document.getElementById('modeScreen').classList.add('show'); document.getElementById('scoreBadge').style.display='none'; updateCounts(); }
+function updateProgress(){
+  document.getElementById('progText').textContent=`${qi+1} / ${queue.length}問`;
+  document.getElementById('progScore').textContent=`正解 ${score}`;
+  document.getElementById('progFill').style.width=(qi/queue.length*100)+'%';
+  const b=document.getElementById('scoreBadge'); b.style.display='block'; b.textContent=score+'点';
+}
+const TAGNAME={mc:'📝 4択', kw:'✍️ 書いて答える', order:'📅 年代並べ替え'};
+function tagHtml(it){ return `<span class="q-tag">${(TABS.find(t=>t.id===String(it.no))||{name:'全範囲'}).name}　${TAGNAME[it.type]}</span>${it.star?'<span class="q-tag star-tag">★先生が「大切」</span>':''}`; }
+function showQ(){ answered=false; cur=queue[qi]; document.getElementById('nextBtn').classList.remove('show'); updateProgress(); ({mc:showMC, kw:showKW, order:showOrder})[cur.type](); }
+function finishAnswer(ok){
+  answered=true;
+  if (ok){ score++; if(mode==='wrong') removeWrong(cur.id); } else addWrong(cur.id);
+  updateProgress(); document.getElementById('progFill').style.width=((qi+1)/queue.length*100)+'%';
+  const nb=document.getElementById('nextBtn'); nb.classList.add('show'); nb.textContent = qi+1<queue.length ? '次へ →' : '結果を見る';
+}
+function nextQ(){ qi++; if (qi>=queue.length) return showResult(); showQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+function showResult(){
+  document.getElementById('qCard').style.display='none'; document.getElementById('nextBtn').classList.remove('show');
+  const pct=Math.round(score/queue.length*100);
+  const msg = pct===100 ? '全問正解！' : pct>=80 ? 'あと少し。間違えた問題は「苦手復習」に入っています。' : '間違えた問題は「苦手復習」に入りました。もう一周してみましょう。';
+  const r=document.getElementById('result');
+  r.innerHTML=`<div class="result-score">${score} / ${queue.length}</div><div class="result-msg">${msg}</div>
+   <button class="check-btn" style="background:var(--main)" onclick="startMode('${mode}')">もう一度</button>
+   <button class="check-btn" onclick="backToMenu();startMode('wrong')">苦手復習へ</button>`;
+  r.style.display='block';
+}
+function readingLine(it){ return it.yomi ? `<div class="ex-label">よみ：${esc(it.yomi)}</div>` : ''; }
+
+// 4択（正解の位置が偏らないように）
+function showMC(){
+  const same = shuffle(ITEMS.filter(it=>it.type==='mc' && it.cat===cur.cat && it.a!==cur.a)).map(it=>it.a);
+  const other = shuffle(ITEMS.filter(it=>it.type==='mc' && it.no===cur.no && it.a!==cur.a && it.cat!=='理由')).map(it=>it.a);
+  const wrongs = [...new Set(same.concat(other))].filter(a=>a!==cur.a).slice(0,3);
+  const min=Math.min(...mcTally); const c=[0,1,2,3].filter(p=>mcTally[p]===min); const pos=c[Math.floor(Math.random()*c.length)]; mcTally[pos]++;
+  const opts=shuffle(wrongs); opts.splice(pos,0,cur.a);
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">${esc(cur.q)}</div>
+   <div class="choices">${opts.map((o,k)=>`<button class="choice-btn" data-ok="${o===cur.a}" onclick="pickMC(this)"><span class="choice-label">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
+   <div class="explanation" id="ex"></div>`;
+}
+function pickMC(btn){
+  if (answered) return; const ok=btn.dataset.ok==='true';
+  document.querySelectorAll('.choice-btn').forEach(b=>{ b.disabled=true; if(b.dataset.ok==='true') b.classList.add('correct'); });
+  if (!ok) btn.classList.add('wrong');
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正解は「'+esc(cur.a)+'」'}</div>${readingLine(cur)}`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+
+// 漢字で書く
+const normJ = t => t.replace(/[\s　「」『』]/g,'').replace(/[％]/g,'%').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
+function showKW(){
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">${esc(cur.q)}</div>
+   <div class="q-note">${cur.a.length}文字${cur.yomi?`　<button class="speak-btn" style="margin-top:0" onclick="this.outerHTML='<b>よみ：${esc(cur.yomi)}</b>'">よみがなヒント</button>`:''}</div>
+   <input class="write-in" id="ans" autocomplete="off" placeholder="答えを書く">
+   <button class="check-btn" id="chk" onclick="checkKW()">答え合わせ</button>
+   <div class="explanation" id="ex"></div>`;
+  const a=document.getElementById('ans');
+  a.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); answered ? nextQ() : checkKW(); } });
+  a.focus();
+}
+function charDiff(user, correct){
+  // 1文字ずつ比べて、違う字を赤で示す
+  let out='';
+  for (let i=0;i<Math.max(user.length, correct.length);i++){
+    const u=user[i]||'', c=correct[i]||'';
+    out += u===c ? `<span class="d-ok">${esc(u)}</span>` : (u ? `<span class="d-bad">${esc(u)}</span>` : `<span class="d-miss">${esc(c)}</span>`);
+  }
+  return out;
+}
+function checkKW(){
+  if (answered) return;
+  const v=normJ(document.getElementById('ans').value);
+  const ok = [cur.a].concat(cur.alts).some(x=>normJ(x)===v);
+  document.getElementById('ans').disabled=true; document.getElementById('chk').style.display='none';
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 赤い字が違います'}</div>
+   ${ok?'':`<div class="ex-label">あなたの答え</div><div class="diff-line jp">${v?charDiff(v, cur.a):'（空欄）'}</div><div class="ex-label">正しい答え</div>`}
+   <div class="diff-line jp d-good">${esc(cur.a)}</div>${readingLine(cur)}`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+
+// 年代並べ替え
+let ordSet=[], ordPicked=[];
+function showOrder(){
+  let pick; do { pick = shuffle(cur.pool).slice(0,4); } while (new Set(pick.map(e=>e[0])).size<4);
+  ordSet = pick.slice().sort((a,b)=>a[0]-b[0]); ordPicked=[];
+  let sh; do { sh = shuffle(pick); } while (sh.every((e,k)=>e===ordSet[k]));
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">古い順にタップしよう</div>
+   <div class="rearrange-target" id="tgt" style="flex-direction:column"></div>
+   <div class="rearrange-pool" id="pool" style="flex-direction:column">${sh.map(e=>`<button class="word-chip" style="text-align:left" data-y="${e[0]}" onclick="pickOrd(this)">${esc(e[1])}</button>`).join('')}</div>
+   <div class="actions"><button class="action-btn" onclick="resetOrd()">やり直し</button></div>
+   <button class="check-btn" id="chk" onclick="checkOrd()" disabled>答え合わせ</button>
+   <div class="explanation" id="ex"></div>`;
+}
+function pickOrd(b){ if(answered) return; ordPicked.push(+b.dataset.y); b.classList.add('in-target'); b.onclick=null; document.getElementById('tgt').appendChild(b); const full=ordPicked.length===4; document.getElementById('chk').disabled=!full; document.getElementById('tgt').classList.toggle('filled',full); }
+function resetOrd(){ if(answered) return; const pool=document.getElementById('pool'); [...document.getElementById('tgt').children].forEach(b=>{ b.classList.remove('in-target'); b.onclick=()=>pickOrd(b); pool.appendChild(b); }); ordPicked=[]; document.getElementById('chk').disabled=true; document.getElementById('tgt').classList.remove('filled'); }
+function checkOrd(){
+  if (answered) return;
+  const ok = ordPicked.every((y,k)=>y===ordSet[k][0]);
+  [...document.getElementById('tgt').children].forEach((b,k)=>{ b.disabled=true; b.classList.remove('in-target'); b.classList.add(+b.dataset.y===ordSet[k][0]?'ok':'ng'); b.textContent = b.textContent+'（'+b.dataset.y+'年）'; });
+  document.getElementById('chk').style.display='none';
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正しい順番'}</div><div class="ex-text">${ordSet.map(e=>`${e[0]}年　${esc(e[1])}`).join('<br>')}</div>`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && answered && document.activeElement.tagName!=='INPUT') nextQ(); });
+renderTabs(); updateCounts();
+</script>
+</body>
+</html>

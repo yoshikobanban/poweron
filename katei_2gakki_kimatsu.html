@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭基礎 2学期期末 書いて覚えるPRO</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --main: #15803D; --main-light: #F0FDF4; --main-mid: #BBF7D0;
+  --green: #16A34A; --green-light: #F0FDF4;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --orange: #EA580C; --orange-light: #FFF7ED;
+  --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-400: #9CA3AF;
+  --gray-600: #4B5563; --gray-800: #1F2937; --gray-900: #111827;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif; background: #F1F8F1; min-height: 100vh; padding: 16px; color: var(--gray-900); }
+.container { max-width: 640px; margin: 0 auto; }
+.card { background: white; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.header { padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.header-title { font-size: 17px; font-weight: 700; color: var(--main); }
+.header-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.score-badge { background: var(--main); color: white; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; display: none; }
+.sec-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.sec-tab { min-width: 0; padding: 8px 2px; border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sec-tab small { display: block; font-size: 10px; font-weight: 400; color: var(--gray-400); margin-top: 2px; }
+.sec-tab.active { background: var(--main); color: white; border-color: var(--main); }
+.sec-tab.active small { color: #DCFCE7; }
+.tts-bar { padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: var(--gray-600); display: flex; flex-direction: column; gap: 8px; }
+.tts-row { display: flex; align-items: center; gap: 10px; }
+.tts-bar select { flex: 1; min-width: 0; padding: 6px 8px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; background: white; }
+.tts-bar input[type=range] { flex: 1; }
+.tts-bar label { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.mode-screen { display: none; } .mode-screen.show { display: block; }
+.mode-card { padding: 16px 18px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; border: 2px solid transparent; display: flex; gap: 14px; align-items: flex-start; }
+.mode-card:hover { border-color: var(--main); transform: translateY(-2px); }
+.mode-card.main-mode { border-color: var(--orange); }
+.mode-icon { font-size: 28px; line-height: 1; }
+.mode-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.mode-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.mode-count { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+.mode-count.orange { background: var(--orange-light); color: var(--orange); }
+.mode-count.empty { background: var(--gray-100); color: var(--gray-400); }
+.reco { display: inline-block; background: var(--orange); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.star { display: inline-block; background: var(--red); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+.quiz-area { display: none; }
+.progress-wrap { padding: 12px 18px; margin-bottom: 12px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-600); margin-bottom: 8px; }
+.progress-bar { background: var(--gray-200); border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-fill { background: var(--main); height: 8px; border-radius: 4px; transition: width 0.4s ease; }
+.question-card { padding: 20px; margin-bottom: 12px; }
+.q-tag { display: inline-block; background: var(--main-light); color: var(--main); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.q-tag.star-tag { background: var(--red-light); color: var(--red); margin-left: 4px; }
+.q-ja { font-size: 15px; color: var(--gray-800); padding: 10px 12px; background: var(--gray-50); border-radius: var(--radius-sm); line-height: 1.7; }
+.q-big { font-size: 20px; font-weight: 700; line-height: 1.6; padding: 6px 0 2px; }
+.q-note { font-size: 13px; color: var(--main); margin-top: 8px; line-height: 1.6; }
+.mushi { font-size: 18px; line-height: 2.4; margin-top: 14px; }
+.mushi input { font-family: 'Courier New', monospace; font-size: 17px; padding: 3px 6px; border: none; border-bottom: 3px solid var(--main); background: var(--main-light); border-radius: 4px 4px 0 0; outline: none; color: var(--gray-900); }
+.mushi input:focus { background: #CCFBF1; }
+.mushi input.ok { border-bottom-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+.mushi input.ng { border-bottom-color: var(--red); background: var(--red-light); color: var(--red); text-decoration: line-through; }
+.fix { color: var(--green); font-weight: 700; font-size: 15px; margin: 0 2px; }
+.hint-len { font-size: 11px; color: var(--gray-400); vertical-align: super; margin-left: 1px; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.choice-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 16px; color: var(--gray-800); cursor: pointer; text-align: left; width: 100%; }
+.choice-btn:hover:not(:disabled) { border-color: var(--main); background: var(--main-light); }
+.choice-btn:disabled { cursor: default; }
+.choice-label { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100); font-weight: 700; font-size: 13px; color: var(--gray-600); flex-shrink: 0; }
+.choice-btn.correct { border-color: var(--green); background: var(--green-light); }
+.choice-btn.correct .choice-label { background: var(--green); color: white; }
+.choice-btn.wrong { border-color: var(--red); background: var(--red-light); }
+.choice-btn.wrong .choice-label { background: var(--red); color: white; }
+.write-in { width: 100%; margin-top: 14px; padding: 12px; font-family: 'Courier New', monospace; font-size: 17px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); outline: none; line-height: 1.6; resize: vertical; }
+.write-in:focus { border-color: var(--main); }
+textarea.write-in { min-height: 96px; }
+.rearrange-target { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 12px; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); margin-top: 14px; align-items: flex-start; }
+.rearrange-target.filled { border-style: solid; background: var(--orange-light); border-color: var(--orange); }
+.rearrange-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.word-chip { padding: 9px 13px; background: white; border: 2px solid var(--gray-200); border-radius: 20px; font-size: 16px; font-family: inherit; cursor: pointer; color: var(--gray-800); }
+.word-chip:hover:not(:disabled) { border-color: var(--orange); }
+.word-chip.in-target { background: var(--orange); color: white; border-color: var(--orange); }
+.word-chip.ok { background: var(--green); border-color: var(--green); color: white; }
+.word-chip.ng { background: var(--red); border-color: var(--red); color: white; }
+.word-chip:disabled { cursor: default; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.action-btn { flex: 1; padding: 10px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); background: white; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--gray-600); cursor: pointer; }
+.check-btn { width: 100%; margin-top: 12px; padding: 13px; background: var(--orange); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+.explanation { display: none; margin-top: 14px; padding: 14px; background: #F6FBF6; border-left: 4px solid var(--main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.explanation.show { display: block; }
+.ex-correct { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.ex-correct.wrong-flag { color: var(--red); }
+.ex-text { font-size: 15px; color: var(--gray-800); line-height: 1.8; }
+.ex-label { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+.diff-line { font-family: 'Courier New', monospace; font-size: 15px; line-height: 1.9; margin-top: 4px; word-break: break-word; }
+.d-ok { color: var(--gray-800); }
+.d-bad { color: var(--red); text-decoration: line-through; font-weight: 700; }
+.d-miss { color: white; background: var(--orange); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.d-good { color: var(--green); font-weight: 700; }
+.speak-btn { border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: 20px; padding: 4px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.next-btn { display: none; width: 100%; margin-top: 12px; padding: 14px; background: var(--main); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.next-btn.show { display: block; }
+.back-link { text-align: center; margin-top: 14px; }
+.back-link a { color: var(--gray-400); font-size: 13px; cursor: pointer; text-decoration: underline; }
+.result { display: none; padding: 26px 20px; text-align: center; }
+.result-score { font-size: 44px; font-weight: 700; color: var(--main); }
+.result-msg { font-size: 15px; color: var(--gray-600); margin: 10px 0 18px; line-height: 1.7; }
+.note-card { padding: 12px 16px; margin-top: 4px; font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+.diff-line.jp { font-family: inherit; font-size: 20px; letter-spacing: 2px; }
+.write-in { font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card header">
+    <div style="flex:1">
+      <div class="header-title">家庭基礎 2学期期末 書いて覚えるPRO</div>
+      <div class="header-sub">食物分野・被服分野 学習ノート</div>
+    </div>
+    <div class="score-badge" id="scoreBadge">0点</div>
+  </div>
+
+  <div class="sec-tabs" id="secTabs"></div>
+
+  <div class="mode-screen show" id="modeScreen">
+    <div class="card mode-card" onclick="startMode('mc')">
+      <div class="mode-icon">📝</div>
+      <div>
+        <div class="mode-title">4択</div>
+        <div class="mode-desc">問題文を読んで用語を選びます。まずはここで全部選べるように。</div>
+        <span class="mode-count" id="cnt-mc"></span>
+      </div>
+    </div>
+    <div class="card mode-card main-mode" onclick="startMode('kw')">
+      <div class="mode-icon">✍️</div>
+      <div>
+        <div class="mode-title">書いて答える<span class="reco">いちばん大事</span></div>
+        <div class="mode-desc">選択肢なしで、用語を入力します（漢字・カタカナ・数字）。1字でも違えば×。困ったら「よみがなヒント」。</div>
+        <span class="mode-count orange" id="cnt-kw"></span>
+      </div>
+    </div>
+    <span id="cnt-order" style="display:none"></span>
+    <div class="card mode-card" onclick="startMode('wrong')">
+      <div class="mode-icon">🔁</div>
+      <div>
+        <div class="mode-title">苦手復習</div>
+        <div class="mode-desc">これまでに間違えた問題だけ。正解すると苦手リストから消えます。</div>
+        <span class="mode-count" id="cnt-wrong"></span>
+      </div>
+    </div>
+    <div class="card note-card">学習ノートの穴埋めと、まだ空欄の食中毒のところ（教科書の一般的な答え）から作っています。先生が授業で言った答えと違っていたら教えてください。</div>
+  </div>
+
+  <div class="quiz-area" id="quizArea">
+    <div class="card progress-wrap">
+      <div class="progress-info"><span id="progText"></span><span id="progScore"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <div class="card question-card" id="qCard"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">次へ →</button>
+    <div class="card result" id="result"></div>
+    <div class="back-link"><a onclick="backToMenu()">← メニューに戻る</a></div>
+  </div>
+</div>
+
+<script>
+// [プリント, 種類, 問題, 答え, よみがな, 別解(配列), オプション]
+// 種類は4択の選択肢をそろえるため。opt: 'mconly'=4択だけ, 'star'=先生の重要マーク
+const RAW = [
+ // ===== 1 食生活・和食 =====
+ [1,'栄養','食品から体にとりいれている5つの栄養素をまとめて何というか','五大栄養素','ごだいえいようそ'],
+ [1,'用語','食事のリズムを整えることで整える、体の中の時計','体内時計','たいないどけい'],
+ [1,'和食','栄養バランスがとりやすい、伝統的な日本の食文化の献立（汁物1つとおかず3つ）','一汁三菜','いちじゅうさんさい'],
+ [1,'和食','一汁三菜のうち、炭水化物をとるもの（ごはんなど）','主食','しゅしょく'],
+ [1,'和食','一汁三菜のうち、メインのおかず。たんぱく質をとる','主菜','しゅさい'],
+ [1,'和食','一汁三菜のうち、いも類・野菜・海藻・きのこのおかず。ビタミンやミネラルをとる','副菜','ふくさい'],
+ [1,'和食','一汁三菜のうち、水分と足りない栄養素の補給をするもの','汁物','しるもの'],
+ [1,'和食','2013年に「和食：日本人の伝統的な食文化」が登録されたもの','ユネスコ無形文化遺産','ゆねすこむけいぶんかいさん',['無形文化遺産']],
+ [1,'和食','「まごはやさしいわ」の「ま」','豆類','まめるい'],
+ [1,'和食','「まごはやさしいわ」の「ご」。ビタミンEが豊富（抗酸化作用）','ごま・ナッツ類','',['ごま','ナッツ類','ごまナッツ類']],
+ [1,'和食','「まごはやさしいわ」の「は」。消化促進・健康増進','発酵食品','はっこうしょくひん'],
+ [1,'和食','「まごはやさしいわ」の「さ」。DHA・EPA・タンパク質が豊富','魚介類','ぎょかいるい',['魚','魚・貝類','魚貝類']],
+ [1,'和食','「まごはやさしいわ」の「し」。ビタミンDや食物繊維が豊富','しいたけ・きのこ類','',['きのこ類','しいたけ','きのこ']],
+ [1,'和食','「まごはやさしいわ」の「わ」。無機質が豊富','わかめ・海藻類','',['海藻類','わかめ','海藻']],
+ [1,'用語','水には栄養素や老廃物を運んだり、何を調節する働きがあるか','体温','たいおん'],
+ [1,'数字','高校生男子（15〜17歳）のカルシウムの推奨量','800mg','',['800','800mg以上']],
+ [1,'数字','高校生男子（15〜17歳）の食塩相当量の目標量','7.5g未満','',['7.5','7.5g']],
+ // ===== 2 五大栄養素 =====
+ [2,'数字','炭水化物（糖質）は1gあたり何kcalのエネルギーになるか','4kcal','',['4']],
+ [2,'数字','炭水化物（糖質）は総エネルギーの何%以上とるのが望ましいか','50%','',['50']],
+ [2,'病気','炭水化物をとりすぎるとまねく病気（肥満と、もう1つ）','糖尿病','とうにょうびょう'],
+ [2,'用語','食物繊維は何の上昇を抑えるか（血糖値と、もう1つ）','コレステロール値','',['コレステロール']],
+ [2,'用語','食物繊維は第何の栄養素と言われるか','第6','',['6','第六','第6の栄養素']],
+ [2,'数字','脂質は1gあたり何kcalのエネルギーになるか','9kcal','',['9']],
+ [2,'栄養','脂質は細胞膜や何の材料になるか','ホルモン',''],
+ [2,'栄養','脂質が吸収を助けるのは、何ビタミンか','脂溶性ビタミン','しようせいびたみん',['脂溶性']],
+ [2,'栄養','体の発育や健康の維持に必要で、体内で作れない脂肪酸','必須脂肪酸','ひっすしぼうさん'],
+ [2,'用語','常温で液体のあぶら','油','あぶら'],
+ [2,'用語','常温で固体のあぶら','脂','あぶら'],
+ [2,'栄養','バター・食肉・パーム油に多く含まれる脂肪酸（とりすぎ注意）','飽和脂肪酸','ほうわしぼうさん'],
+ [2,'栄養','オリーブ油に多く、血中コレステロールを減少させる脂肪酸','一価不飽和脂肪酸','いっかふほうわしぼうさん'],
+ [2,'栄養','魚に多く含まれ、神経細胞の働きに必要な脂肪酸（IPAと、もう1つ）','DHA','',['ドコサヘキサエン酸']],
+ [2,'栄養','たんぱく質は約20種類の何から成るか','アミノ酸','あみのさん'],
+ [2,'栄養','体内で合成できない9種類のアミノ酸','必須アミノ酸','ひっすあみのさん'],
+ [2,'栄養','たんぱく質の栄養価を表すもの','アミノ酸価','あみのさんか',['アミノ酸スコア']],
+ [2,'栄養','不足しているアミノ酸を他の良質なたんぱく質と組み合わせて栄養価を高める効果','たんぱく質の補足効果','たんぱくしつのほそくこうか',['補足効果']],
+ [2,'病気','カルシウムが不足するとなる病気（成長不良と、もう1つ）','骨粗しょう症','こつそしょうしょう',['骨粗鬆症']],
+ [2,'病気','鉄が不足するとなる病気','貧血','ひんけつ'],
+ [2,'病気','ナトリウムをとりすぎるとなる病気（むくみと、もう1つ）','高血圧','こうけつあつ'],
+ [2,'栄養','リンをとりすぎると、何の吸収障害が起きるか','カルシウム',''],
+ [2,'栄養','食事や日光浴から得て、カルシウムの吸収を高めるビタミン','ビタミンD','',['ビタミンＤ']],
+ [2,'数字','カルシウムの吸収率の平均','30%','',['30']],
+ [2,'用語','骨は常に何をしているか','新陳代謝','しんちんたいしゃ'],
+ [2,'栄養','油に溶ける性質のビタミン（A・D・E）','脂溶性ビタミン','しようせいびたみん',['脂溶性']],
+ [2,'栄養','水に溶ける性質のビタミン（B1・C）','水溶性ビタミン','すいようせいびたみん',['水溶性']],
+ [2,'栄養','暗いところで目が働くのを助け、皮膚や粘膜を健康に保つビタミン。欠乏すると夜盲症','ビタミンA','',['ビタミンＡ']],
+ [2,'栄養','老化防止ビタミンともいわれ、体を酸化から守るビタミン','ビタミンE','',['ビタミンＥ']],
+ [2,'栄養','糖質をエネルギーに変える手伝いをするビタミン。豚肉・胚芽に多い','ビタミンB1','',['ビタミンＢ１','ビタミンB₁']],
+ [2,'栄養','コラーゲンをつくり、鉄の吸収を助けるビタミン。果物に多い','ビタミンC','',['ビタミンＣ']],
+ [2,'栄養','ビタミンCが体の土台になるためにつくるもの','コラーゲン',''],
+ // ===== 3 食中毒 =====
+ [3,'食中毒','食中毒予防の3原則（つけない・ふやさない・あと1つ）','やっつける','',null,'mconly'],
+ [3,'食中毒','私たちの体や身の回りに暮らしていて、食中毒の原因になるもの','細菌','さいきん'],
+ [3,'食中毒','細菌が増えやすく、食中毒に注意が必要な季節','夏場','なつば'],
+ [3,'食中毒','ノロウイルスによる食中毒が多く発生する季節','冬場','ふゆば'],
+ [3,'食中毒','購入したらすぐに持ち帰るべき食品','生鮮食料品','せいせんしょくりょうひん'],
+ [3,'食中毒','食品を長い間○○すると、温度が上がり、菌が増殖してしまう','放置','ほうち'],
+ [3,'食中毒','家で開けっぱなしにすると、中の温度が上がって菌が増殖するもの','冷蔵庫','れいぞうこ'],
+ [3,'食中毒','まな板と包丁が2つある場合、肉と何で使い分けるか','野菜','やさい'],
+ [3,'食中毒','肉を焼くときは十分に何をして中まで火を通すか','加熱','かねつ'],
+ [3,'食中毒','お弁当作りで、ごはんが熱いうちにしてはいけないこと','ふた',''],
+ [3,'菌','卵や鶏肉からの感染が多い細菌','サルモネラ属菌','',['サルモネラ菌','サルモネラ']],
+ [3,'菌','魚介類を介して感染する細菌','腸炎ビブリオ','ちょうえんびぶりお'],
+ [3,'菌','カレーなどの煮込み料理から感染が多い細菌（セレウス菌と、もう1つ）','ウェルシュ菌','',['ウエルシュ菌']],
+ [3,'菌','手指の傷から感染する細菌','黄色ブドウ球菌','おうしょくぶどうきゅうきん'],
+ [3,'菌','鶏などの生肉から感染する細菌','カンピロバクター',''],
+ [3,'食中毒','じゃがいもの、自然毒があるところ（緑色の皮と、もう1つ）','芽','め'],
+ [3,'食中毒','テトロドトキシンという自然毒をもつ魚','ふぐ','',['フグ','河豚']],
+ // ===== 4 調理実習 =====
+ [4,'調理','米の主成分','でんぷん','',['デンプン','澱粉']],
+ [4,'調理','生のでんぷん（βでんぷん）を加熱するとなるもの','αでんぷん','あるふぁでんぷん',['アルファでんぷん','α']],
+ [4,'調理','でんぷんのうち、粘りの強いもの','アミロペクチン',''],
+ [4,'調理','でんぷんのうち、粘りの弱いもの','アミロース',''],
+ [4,'数字','炊飯のとき、夏場に米を水につけておく時間','30分','',['30']],
+ [4,'数字','炊飯のとき、冬場に米を水につけておく時間','1時間','',['1','一時間']],
+ [4,'調理','炊飯の前に、米の内部に水を○○させる','浸透','しんとう'],
+ [4,'調理','「炒める」は高温・○○時間で食材に火をとおす','短時間','たんじかん',['短']],
+ [4,'調理','「蒸す」は何で食材にふっくらと火を通すか','水蒸気','すいじょうき'],
+ [4,'調理','小松菜やほうれん草は何野菜か','緑黄色野菜','りょくおうしょくやさい',['緑黄色']],
+ [4,'調理','小松菜に豊富な無機質','カルシウム',''],
+ [4,'調理','ほうれん草に豊富な無機質','鉄','てつ'],
+ [4,'調理','豚肉に多く含まれるビタミン','ビタミンB1','',['ビタミンＢ１','ビタミンB₁']],
+ [4,'調理','日本で食べられているもずくの9割以上が養殖されている場所','沖縄','おきなわ'],
+ [4,'調理','もずくのぬるぬるした成分フコイダンは何の一種か','食物繊維','しょくもつせんい'],
+ [4,'調理','酢は何という種類の調味料の一つか','発酵調味料','はっこうちょうみりょう',['発酵食品']],
+ [4,'調理','酢の物の合わせ酢の割合（酢：砂糖：しょうゆ）','3:2:1','',['3：2：1','3対2対1']],
+ [4,'調理','魚の鍋照り焼きの「照り」とは、何と何の糖分が煮詰まって表面につやがでることか（砂糖と、もう1つ）','みりん',''],
+ [4,'調理','魚の鍋照り焼きで、大根おろしは魚のどこに盛るか','手前','てまえ'],
+ [4,'調理','魚の油に含まれる必須脂肪酸（IPAと、もう1つ）','DHA','',['ドコサヘキサエン酸']],
+ [4,'調理','昆布に含まれるうまみ成分','グルタミン酸',''],
+ [4,'調理','かつおぶしに含まれるうまみ成分','イノシン酸',''],
+ [4,'調理','昆布とかつおぶしを合わせると、うまみが強くなる効果','相乗効果','そうじょうこうか',['相乗']],
+ [4,'数字','だしをとるとき、こんぶは水の約何%','2%','',['2']],
+ [4,'数字','だしをとるとき、かつお節は水の約何%','3%','',['3']],
+ [4,'数字','米1合に対する水の量（計量カップ）','1カップ','',['1','200ml','200mL','1カップ（200ml）']],
+ // ===== 5 被服 =====
+ [5,'衣服','インドの女性が一枚布をまとう民族衣装','サリー',''],
+ [5,'衣服','インドの民族衣装は、何の流れを良くして体温を調節しやすくしているか','空気','くうき'],
+ [5,'衣服','ロシアの遊牧民族が手作りの被服に使う毛皮の動物','トナカイ',''],
+ [5,'衣服','毛皮は高い何を生む素材か','保温性','ほおんせい'],
+ [5,'衣服','アラブ首長国連邦の男性の長い服は、昼間の何から身を守るか（砂ぼこりと、もう1つ）','紫外線','しがいせん'],
+ [5,'衣服','重ね着をして服と服の間にできる空気層を何というか','衣服気候','いふくきこう'],
+ [5,'衣服','重ね着をするとき、空気を圧縮しないように大きくするのは内側・外側どちらの衣服か','外側','そとがわ',['外']],
+ [5,'機能','体温を調節する・皮膚を清潔に保つ・身体を保護する機能','保健衛生的機能','ほけんえいせいてききのう'],
+ [5,'機能','運動や作業、睡眠や休養などの活動を助ける機能','生活活動上の機能','せいかつかつどうじょうのきのう'],
+ [5,'機能','職業や所属を表す・TPOを考える・自己表現をする機能','社会的機能','しゃかいてききのう'],
+ [5,'衣服','時・場所・場合をまとめて何というか','TPO','',['ＴＰＯ']],
+ [5,'安全','合わない靴を履き続けると、親指が変形してなりやすいもの','外反母趾','がいはんぼし'],
+ [5,'安全','夜間に目立つ服の色（黄色と、もう1つ）','白','しろ'],
+ [5,'安全','ガスコンロを使う際に、火が衣服に燃え移ること','着衣着火','ちゃくいちゃっか'],
+ [5,'繊維','あたたかく保温性が高い。虫害を受けやすく、縮んでフェルト化する天然繊維','毛','け',['羊毛']],
+ [5,'繊維','肌ざわりが良く、熱に強い。漂白できるので、ふきんなどに多い天然繊維','綿','めん',['もめん','木綿']],
+ [5,'繊維','さわると冷感がある夏の繊維。吸水性・吸湿性が高い天然繊維','麻','あさ'],
+ [5,'繊維','高級で光沢がある。日光で黄変するので陰干しする天然繊維','絹','きぬ'],
+ [5,'繊維','しわになりにくく乾きやすい。強度が高く静電気が起こりやすい化学繊維','ポリエステル',''],
+ [5,'繊維','伸縮性に優れ、ぬれてもすぐ乾く。水着やストッキングに使う化学繊維','ナイロン',''],
+ [5,'繊維','絹に似て光沢がある。ぬれると縮みやすく摩擦に弱い化学繊維','レーヨン',''],
+ [5,'繊維','伸縮性と柔軟性に優れるが劣化しやすい。スポーツウェアに使う化学繊維','ポリウレタン',''],
+ [5,'繊維','毛によく似て保温性が高い。毛布やセーターに使う化学繊維','アクリル',''],
+ [5,'繊維','綿・麻・毛・絹のように、自然からとれる繊維','天然繊維','てんねんせんい'],
+ [5,'繊維','ポリエステルやナイロンのように、人工的に作る繊維','化学繊維','かがくせんい'],
+ [5,'布','糸をたてとよこに組み合わせて作る布。かっちりとした服装に向く','織物','おりもの'],
+ [5,'布','糸でループを作って作る布。運動する際の服装に向く','編物','あみもの'],
+ [5,'布','織ったり編んだりせず、繊維をからみ合わせて作る布。マスクなどに使う','不織布','ふしょくふ'],
+ [5,'布','織物のうち、ブラウスやシャツ、シーツなどに使う織り方','平織','ひらおり',['平織り']],
+ [5,'布','織物のうち、ジーンズ・制服・チノパンなどに使う織り方','綾織','あやおり',['綾織り']],
+ [5,'布','織物のうち、ドレスやスカーフに使う、光沢のある織り方','朱子織','しゅすおり',['朱子織り']],
+ [5,'表示','取り扱い表示で、たらいの形の記号が表すもの','洗濯','せんたく'],
+ [5,'表示','取り扱い表示で、三角形の記号が表すもの','漂白','ひょうはく'],
+ [5,'表示','取り扱い表示で、四角形の記号が表すもの','乾燥','かんそう'],
+ [5,'表示','取り扱い表示で、丸の記号が表すもの','クリーニング',''],
+ [5,'洗剤','一般的な洗濯洗剤の主成分','界面活性剤','かいめんかっせいざい'],
+ [5,'洗剤','汚れ落ちが強く、日常使いに最適な洗剤の性質','弱アルカリ性','じゃくあるかりせい'],
+ [5,'洗剤','刺激が少なく、デリケートな衣類に向いている洗剤の性質','中性','ちゅうせい'],
+ [5,'しみ','しょうゆ・コーヒー・ジュースなどのしみ','水溶性','すいようせい'],
+ [5,'しみ','チョコレート・ボールペン・カレーなどのしみ','油溶性','ゆようせい'],
+ [5,'しみ','泥・墨・鉛筆・ガムなどのしみ（乾かしてからブラシで落とす）','不溶性','ふようせい'],
+ [5,'しみ','しみの色素だけを分解し、色柄物にも使える漂白剤','酸素系','さんそけい',['酸素系漂白剤']],
+ [5,'しみ','染料まで分解し、白い服にしか使えない漂白剤','塩素系','えんそけい',['塩素系漂白剤']],
+ [5,'環境','最新の流行を短期間に大量生産し、低価格で販売する業態','ファストファッション',''],
+ [5,'環境','開発途上国の原料や製品を適正な価格で継続的に購入し、労働者の生活を守る貿易の仕組み','フェアトレード','']
+];
+// 年代並べ替え用
+const EVENTS = [];
+
+const ITEMS = [];
+RAW.forEach((r,i) => {
+  const [no,cat,q,a,yomi,alts,opt] = r;
+  const base = {no, cat, q, a, yomi, alts: alts||[], star: opt==='star'};
+  ITEMS.push(Object.assign({type:'mc', id:'mc'+i}, base));
+  if (opt!=='mconly') ITEMS.push(Object.assign({type:'kw', id:'kw'+i}, base));
+});
+const ORDER_SETS = [];
+[].forEach(no => {
+  const pool = EVENTS.filter(e => no==='all' || e[2]===no);
+  const n = no==='all' ? 10 : 6;
+  for (let k=0;k<n;k++) ORDER_SETS.push({type:'order', id:'od'+no+'-'+k, no: no==='all'?0:no, pool});
+});
+const byId = Object.fromEntries(ITEMS.concat(ORDER_SETS).map(x=>[x.id,x]));
+
+let sec='all', mode=null, queue=[], qi=0, score=0, answered=false, cur=null, mcTally=[0,0,0,0];
+const STORE='katei_kimatsu_wrong';
+function loadWrong(){ try { return JSON.parse(localStorage.getItem(STORE))||[]; } catch(e){ return []; } }
+function saveWrong(a){ try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} }
+function addWrong(id){ const a=loadWrong(); if(!a.includes(id)){ a.push(id); saveWrong(a); } }
+function removeWrong(id){ saveWrong(loadWrong().filter(x=>x!==id)); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inSec(it){ if (sec==='all') return it.type!=='order' || it.no===0; return it.no===+sec; }
+
+const TABS=[{id:'all',name:'全範囲',sub:'食物・被服'},{id:'1',name:'食生活',sub:'和食・一汁三菜'},{id:'2',name:'栄養素',sub:'五大栄養素'},{id:'3',name:'食中毒',sub:'3原則・菌'},{id:'4',name:'調理実習',sub:'炊飯・だし'},{id:'5',name:'被服',sub:'繊維・布・洗濯'}];
+function renderTabs(){ document.getElementById('secTabs').innerHTML = TABS.map(t=>`<button class="sec-tab ${t.id===sec?'active':''}" onclick="setSec('${t.id}')">${t.name}<small>${t.sub}</small></button>`).join(''); }
+function setSec(s){ sec=s; renderTabs(); updateCounts(); }
+function listFor(m){ return m==='order' ? ORDER_SETS.filter(inSec) : ITEMS.filter(it=>it.type===m && inSec(it)); }
+function updateCounts(){
+  ['mc','kw','order'].forEach(m=>{ const n=listFor(m).length; const el=document.getElementById('cnt-'+m); el.textContent = n? n+'問' : 'この範囲にはありません'; el.className='mode-count '+(m==='kw'?'orange':'')+(n?'':' empty'); });
+  const w = loadWrong().filter(id=>byId[id] && (sec==='all' || byId[id].no===+sec)).length;
+  const el=document.getElementById('cnt-wrong'); el.textContent = w? w+'問' : 'まだありません'; el.className='mode-count '+(w?'orange':'empty');
+}
+function startMode(m){
+  const list = m==='wrong' ? loadWrong().map(id=>byId[id]).filter(it=>it && (sec==='all'||it.no===+sec)) : listFor(m);
+  if (!list.length) return;
+  mode=m; queue=shuffle(list); qi=0; score=0; mcTally=[0,0,0,0];
+  document.getElementById('modeScreen').classList.remove('show');
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('qCard').style.display='block';
+  showQ();
+}
+function backToMenu(){ document.getElementById('quizArea').style.display='none'; document.getElementById('modeScreen').classList.add('show'); document.getElementById('scoreBadge').style.display='none'; updateCounts(); }
+function updateProgress(){
+  document.getElementById('progText').textContent=`${qi+1} / ${queue.length}問`;
+  document.getElementById('progScore').textContent=`正解 ${score}`;
+  document.getElementById('progFill').style.width=(qi/queue.length*100)+'%';
+  const b=document.getElementById('scoreBadge'); b.style.display='block'; b.textContent=score+'点';
+}
+const TAGNAME={mc:'📝 4択', kw:'✍️ 書いて答える', order:'📅 年代並べ替え'};
+function tagHtml(it){ return `<span class="q-tag">${(TABS.find(t=>t.id===String(it.no))||{name:'全範囲'}).name}　${TAGNAME[it.type]}</span>${it.star?'<span class="q-tag star-tag">★先生が「大切」</span>':''}`; }
+function showQ(){ answered=false; cur=queue[qi]; document.getElementById('nextBtn').classList.remove('show'); updateProgress(); ({mc:showMC, kw:showKW, order:showOrder})[cur.type](); }
+function finishAnswer(ok){
+  answered=true;
+  if (ok){ score++; if(mode==='wrong') removeWrong(cur.id); } else addWrong(cur.id);
+  updateProgress(); document.getElementById('progFill').style.width=((qi+1)/queue.length*100)+'%';
+  const nb=document.getElementById('nextBtn'); nb.classList.add('show'); nb.textContent = qi+1<queue.length ? '次へ →' : '結果を見る';
+}
+function nextQ(){ qi++; if (qi>=queue.length) return showResult(); showQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+function showResult(){
+  document.getElementById('qCard').style.display='none'; document.getElementById('nextBtn').classList.remove('show');
+  const pct=Math.round(score/queue.length*100);
+  const msg = pct===100 ? '全問正解！' : pct>=80 ? 'あと少し。間違えた問題は「苦手復習」に入っています。' : '間違えた問題は「苦手復習」に入りました。もう一周してみましょう。';
+  const r=document.getElementById('result');
+  r.innerHTML=`<div class="result-score">${score} / ${queue.length}</div><div class="result-msg">${msg}</div>
+   <button class="check-btn" style="background:var(--main)" onclick="startMode('${mode}')">もう一度</button>
+   <button class="check-btn" onclick="backToMenu();startMode('wrong')">苦手復習へ</button>`;
+  r.style.display='block';
+}
+function readingLine(it){ return it.yomi ? `<div class="ex-label">よみ：${esc(it.yomi)}</div>` : ''; }
+
+// 4択（正解の位置が偏らないように）
+function showMC(){
+  const same = shuffle(ITEMS.filter(it=>it.type==='mc' && it.cat===cur.cat && it.a!==cur.a)).map(it=>it.a);
+  const other = shuffle(ITEMS.filter(it=>it.type==='mc' && it.no===cur.no && it.a!==cur.a && it.cat!=='理由')).map(it=>it.a);
+  const wrongs = [...new Set(same.concat(other))].filter(a=>a!==cur.a).slice(0,3);
+  const min=Math.min(...mcTally); const c=[0,1,2,3].filter(p=>mcTally[p]===min); const pos=c[Math.floor(Math.random()*c.length)]; mcTally[pos]++;
+  const opts=shuffle(wrongs); opts.splice(pos,0,cur.a);
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">${esc(cur.q)}</div>
+   <div class="choices">${opts.map((o,k)=>`<button class="choice-btn" data-ok="${o===cur.a}" onclick="pickMC(this)"><span class="choice-label">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
+   <div class="explanation" id="ex"></div>`;
+}
+function pickMC(btn){
+  if (answered) return; const ok=btn.dataset.ok==='true';
+  document.querySelectorAll('.choice-btn').forEach(b=>{ b.disabled=true; if(b.dataset.ok==='true') b.classList.add('correct'); });
+  if (!ok) btn.classList.add('wrong');
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正解は「'+esc(cur.a)+'」'}</div>${readingLine(cur)}`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+
+// 漢字で書く
+const normJ = t => t.replace(/[\s　「」『』]/g,'').replace(/[％]/g,'%').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
+function showKW(){
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">${esc(cur.q)}</div>
+   <div class="q-note">${cur.a.length}文字${cur.yomi?`　<button class="speak-btn" style="margin-top:0" onclick="this.outerHTML='<b>よみ：${esc(cur.yomi)}</b>'">よみがなヒント</button>`:''}</div>
+   <input class="write-in" id="ans" autocomplete="off" placeholder="答えを書く">
+   <button class="check-btn" id="chk" onclick="checkKW()">答え合わせ</button>
+   <div class="explanation" id="ex"></div>`;
+  const a=document.getElementById('ans');
+  a.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); answered ? nextQ() : checkKW(); } });
+  a.focus();
+}
+function charDiff(user, correct){
+  // 1文字ずつ比べて、違う字を赤で示す
+  let out='';
+  for (let i=0;i<Math.max(user.length, correct.length);i++){
+    const u=user[i]||'', c=correct[i]||'';
+    out += u===c ? `<span class="d-ok">${esc(u)}</span>` : (u ? `<span class="d-bad">${esc(u)}</span>` : `<span class="d-miss">${esc(c)}</span>`);
+  }
+  return out;
+}
+function checkKW(){
+  if (answered) return;
+  const v=normJ(document.getElementById('ans').value);
+  const ok = [cur.a].concat(cur.alts).some(x=>normJ(x)===v);
+  document.getElementById('ans').disabled=true; document.getElementById('chk').style.display='none';
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 赤い字が違います'}</div>
+   ${ok?'':`<div class="ex-label">あなたの答え</div><div class="diff-line jp">${v?charDiff(v, cur.a):'（空欄）'}</div><div class="ex-label">正しい答え</div>`}
+   <div class="diff-line jp d-good">${esc(cur.a)}</div>${readingLine(cur)}`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+
+// 年代並べ替え
+let ordSet=[], ordPicked=[];
+function showOrder(){
+  let pick; do { pick = shuffle(cur.pool).slice(0,4); } while (new Set(pick.map(e=>e[0])).size<4);
+  ordSet = pick.slice().sort((a,b)=>a[0]-b[0]); ordPicked=[];
+  let sh; do { sh = shuffle(pick); } while (sh.every((e,k)=>e===ordSet[k]));
+  document.getElementById('qCard').innerHTML=`${tagHtml(cur)}<div class="q-big">古い順にタップしよう</div>
+   <div class="rearrange-target" id="tgt" style="flex-direction:column"></div>
+   <div class="rearrange-pool" id="pool" style="flex-direction:column">${sh.map(e=>`<button class="word-chip" style="text-align:left" data-y="${e[0]}" onclick="pickOrd(this)">${esc(e[1])}</button>`).join('')}</div>
+   <div class="actions"><button class="action-btn" onclick="resetOrd()">やり直し</button></div>
+   <button class="check-btn" id="chk" onclick="checkOrd()" disabled>答え合わせ</button>
+   <div class="explanation" id="ex"></div>`;
+}
+function pickOrd(b){ if(answered) return; ordPicked.push(+b.dataset.y); b.classList.add('in-target'); b.onclick=null; document.getElementById('tgt').appendChild(b); const full=ordPicked.length===4; document.getElementById('chk').disabled=!full; document.getElementById('tgt').classList.toggle('filled',full); }
+function resetOrd(){ if(answered) return; const pool=document.getElementById('pool'); [...document.getElementById('tgt').children].forEach(b=>{ b.classList.remove('in-target'); b.onclick=()=>pickOrd(b); pool.appendChild(b); }); ordPicked=[]; document.getElementById('chk').disabled=true; document.getElementById('tgt').classList.remove('filled'); }
+function checkOrd(){
+  if (answered) return;
+  const ok = ordPicked.every((y,k)=>y===ordSet[k][0]);
+  [...document.getElementById('tgt').children].forEach((b,k)=>{ b.disabled=true; b.classList.remove('in-target'); b.classList.add(+b.dataset.y===ordSet[k][0]?'ok':'ng'); b.textContent = b.textContent+'（'+b.dataset.y+'年）'; });
+  document.getElementById('chk').style.display='none';
+  const ex=document.getElementById('ex');
+  ex.innerHTML=`<div class="ex-correct ${ok?'':'wrong-flag'}">${ok?'⭕ 正解':'❌ 正しい順番'}</div><div class="ex-text">${ordSet.map(e=>`${e[0]}年　${esc(e[1])}`).join('<br>')}</div>`;
+  ex.classList.add('show'); finishAnswer(ok);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && answered && document.activeElement.tagName!=='INPUT') nextQ(); });
+renderTabs(); updateCounts();
+</script>
+</body>
+</html>
