@@ -23,7 +23,7 @@ body { font-family: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif; background: #E
 .header-title { font-size: 17px; font-weight: 700; color: var(--main); }
 .header-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
 .score-badge { background: var(--main); color: white; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 20px; white-space: nowrap; display: none; }
-.sec-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.sec-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .sec-tab { min-width: 0; padding: 8px 2px; border: 2px solid var(--main-mid); background: white; color: var(--main); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .sec-tab small { display: block; font-size: 10px; font-weight: 400; color: var(--gray-400); margin-top: 2px; }
 .sec-tab.active { background: var(--main); color: white; border-color: var(--main); }
@@ -227,7 +227,21 @@ const RAW = [
  [3,'境界','狭まる境界で、海のプレートが沈み込んでできる深い溝','海溝','かいこう'],
  [3,'境界','陸のプレートどうしがぶつかってできた山脈','ヒマラヤ山脈','',['ヒマラヤ']],
  [3,'境界','プレートどうしが横にずれる境界','ずれる境界','ずれるきょうかい'],
- [3,'境界','アメリカにある、ずれる境界の断層','サンアンドレアス断層','',['サンアンドレアス']]
+ [3,'境界','アメリカにある、ずれる境界の断層','サンアンドレアス断層','',['サンアンドレアス']],
+ // ===== 4 大陸移動説とプレートテクトニクス =====
+ [4,'学説','大陸をはさんで向かい合う海岸線が似ていることに着目して、大陸移動説を唱えた人','ウェゲナー','',['ウェーゲナー']],
+ [4,'学説','ウェゲナーが1912年に発表した説','大陸移動説','たいりくいどうせつ'],
+ [4,'数字','大陸移動説が発表された年','1912年','',['1912']],
+ [4,'学説','大陸移動説が一度否定された理由：大陸を動かす何を説明できなかったか','原動力','げんどうりょく'],
+ [4,'学説','地球表面を覆う何枚もの板が水平移動することで、さまざまな地質現象が起こるという考え','プレートテクトニクス',''],
+ [4,'地球','地球の表面をおおう、何枚もの硬い岩の板','プレート',''],
+ [4,'地球','プレートにあたる、硬くて低温の層','岩石圏','がんせきけん',['リソスフェア']],
+ [4,'地球','岩石圏の下にある、軟らかくて高温の層','岩流圏','がんりゅうけん',['アセノスフェア']],
+ [4,'地球','プレートを動かす原動力','マントル対流','まんとるたいりゅう'],
+ [4,'地球','地球のいちばん外側の、うすい岩石の層','地殻','ちかく'],
+ [4,'境界','大西洋の真ん中にある海嶺（アイスランドは地上に出た部分）','大西洋中央海嶺','たいせいようちゅうおうかいれい'],
+ [4,'境界','海溝に沿って弓のように並ぶ島々（日本列島など）','弧状列島','こじょうれっとう',['島弧']],
+ [4,'境界','プレートの境界ではないのに、地下からマグマが上がってくる場所（ハワイなど）','ホットスポット','']
 ];
 // 年代並べ替え用
 const EVENTS = [];
@@ -257,7 +271,7 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.fl
 function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function inSec(it){ if (sec==='all') return it.type!=='order' || it.no===0; return it.no===+sec; }
 
-const TABS=[{id:'all',name:'全範囲',sub:'期末範囲'},{id:'1',name:'地形図',sub:'尾根と谷・計算'},{id:'2',name:'大地形',sub:'陸塊・造山帯'},{id:'3',name:'プレート',sub:'3つの境界'}];
+const TABS=[{id:'all',name:'全範囲',sub:'期末範囲'},{id:'1',name:'地形図',sub:'尾根と谷・計算'},{id:'2',name:'大地形',sub:'陸塊・造山帯'},{id:'3',name:'プレート',sub:'3つの境界'},{id:'4',name:'大陸移動',sub:'プレートテクトニクス'}];
 function renderTabs(){ document.getElementById('secTabs').innerHTML = TABS.map(t=>`<button class="sec-tab ${t.id===sec?'active':''}" onclick="setSec('${t.id}')">${t.name}<small>${t.sub}</small></button>`).join(''); }
 function setSec(s){ sec=s; renderTabs(); updateCounts(); }
 function listFor(m){ return m==='order' ? ORDER_SETS.filter(inSec) : ITEMS.filter(it=>it.type===m && inSec(it)); }
