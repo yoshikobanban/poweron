@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>英検2級トレーニング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1c9a93;--teal-d:#137570;--teal-l:#e3f4f3;--ok:#2e9a4f;--ok-l:#e3f6e8;--ng:#d0453a;--ng-l:#fbe7e5;--ink:#222;--sub:#666;--line:#ddd;--bg:#f6f8f8;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Sans",Arial,sans-serif;font-size:17px;line-height:1.6}
+header{background:var(--teal);color:#fff;padding:12px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;border:0;background:none;padding:12px 14px;font:inherit;font-size:15px;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--teal-d);border-color:var(--teal);font-weight:700}
+main{max-width:680px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:15px;cursor:pointer;background:#fff}
+label.chip input{accent-color:var(--teal)}
+.set h3{margin:12px 0 6px;font-size:14px;color:var(--sub)}
+.set h3:first-child{margin-top:0}
+.btn{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn.sub{background:#fff;color:var(--teal-d);border:1px solid var(--teal)}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .2s}
+.q-word{font-size:30px;font-weight:700;text-align:center;margin:8px 0 4px;word-break:break-word}
+.q-sent{font-size:19px;line-height:1.7;margin:6px 0}
+.blank{display:inline-block;min-width:5em;border-bottom:2px solid var(--ink);text-align:center;color:var(--teal-d);font-weight:700}
+.q-ja{color:var(--sub);font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--teal-l);color:var(--teal-d);margin-right:4px}
+.choices{display:grid;gap:10px;margin-top:14px}
+.choice{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:18px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.choice b{color:var(--sub);font-size:15px;min-width:1.2em}
+.choice.ok{border-color:var(--ok);background:var(--ok-l)}
+.choice.ng{border-color:var(--ng);background:var(--ng-l)}
+.choice:disabled{cursor:default;color:var(--ink)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none}
+.fb.ok{display:block;background:var(--ok-l)}
+.fb.ng{display:block;background:var(--ng-l)}
+.fb .h{font-weight:700;margin-bottom:4px}
+.fb .ex{margin-top:6px;font-size:16px}
+input.write{width:100%;font:inherit;font-size:22px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin-top:12px}
+input.write:focus{outline:none;border-color:var(--teal)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.speak{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 10px;font-size:14px;cursor:pointer}
+.result{text-align:center}
+.result .big{font-size:42px;font-weight:700;color:var(--teal-d)}
+table.list{width:100%;border-collapse:collapse;font-size:15px}
+table.list td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}
+table.list td.en{font-weight:700;white-space:nowrap}
+.muted{color:var(--sub);font-size:14px}
+footer{max-width:680px;margin:10px auto 30px;padding:0 16px;font-size:12px;color:var(--sub);line-height:1.6}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>英検2級トレーニング</h1>
+  <p>単語・熟語・信号ことば・筆記2</p>
+</header>
+<nav id="tabs">
+  <button data-mode="meaning" class="on">意味4択</button>
+  <button data-mode="sentence">例文4択</button>
+  <button data-mode="write">書き取り</button>
+  <button data-mode="hikki2">筆記2</button>
+  <button data-mode="review">苦手復習</button>
+  <button data-mode="list">一覧</button>
+</nav>
+<main>
+  <section id="setup" class="card set">
+    <div id="vocabSet">
+    <h3>出題</h3>
+    <div class="row" id="tierSel">
+      <label class="chip"><input type="radio" name="tier" value="4" checked>単語・熟語</label>
+      <label class="chip"><input type="radio" name="tier" value="sig">信号ことば</label>
+    </div>
+    <h3>種類</h3>
+    <div class="row">
+      <label class="chip"><input type="radio" name="kind" value="all" checked>両方</label>
+      <label class="chip"><input type="radio" name="kind" value="w">単語</label>
+      <label class="chip"><input type="radio" name="kind" value="i">熟語</label>
+    </div>
+    </div>
+    <div id="h2Set" class="hide"><p style="margin:0">筆記2の練習：短い英文の（　）に入る<b>信号ことば</b>を選びます。答え合わせで「どこを見れば解けるか」も確認できます。</p></div>
+    <h3>出題数</h3>
+    <div class="row">
+      <label class="chip"><input type="radio" name="num" value="10">10問</label>
+      <label class="chip"><input type="radio" name="num" value="20" checked>20問</label>
+      <label class="chip"><input type="radio" name="num" value="999">ぜんぶ</label>
+    </div>
+    <h3>オプション</h3>
+    <div class="row">
+      <label class="chip"><input type="checkbox" id="showJa" checked>例文の日本語訳を出す</label>
+      <label class="chip">読み上げ速度
+        <select id="rate"><option value="0.85">ゆっくり</option><option value="0.9" selected>少しゆっくり</option><option value="0.95">ふつう寄り</option><option value="1">ふつう</option></select>
+      </label>
+      <label class="chip">声 <select id="voiceSel" style="max-width:190px"><option value="">自動（おすすめ）</option></select></label>
+      <button class="speak" id="voiceTest" type="button">🔊 試しに聞く</button>
+    </div>
+    <div id="reviewInfo" class="muted hide" style="margin-top:10px"></div>
+    <div class="row" id="reviewModes" style="margin-top:8px"></div>
+    <div class="acts"><span class="muted" id="poolInfo"></span><button class="btn" id="startBtn">スタート</button></div>
+  </section>
+  <section id="quiz" class="card hide"></section>
+  <section id="listView" class="card hide"></section>
+</main>
+<footer>
+  単語・熟語の選定にあたり、英検®の過去問と公開されている学習情報を参考にしています。例文・訳・解説はすべてオリジナルです。英検®は公益財団法人 日本英語検定協会の登録商標です。このコンテンツは同協会の承認や推奨を受けたものではありません。
+</footer>
+<script>
+// [英語(原形), 意味, w=単語/i=熟語, ランク, 例文([ ]が答え), 例文の訳, 似た意味グループ]
+// ランク 1=過去問の正解 2=複数ソースで出た 3=動画の頻出 4=おすすめ
+const DATA = [
+["strictly","厳しく、厳密に","w",1,"Students must [strictly] follow the school rules.","生徒は校則を厳しく守らなければならない。"],
+["importance","重要性","w",1,"My coach taught me the [importance] of sleep.","コーチは睡眠の重要性を教えてくれた。"],
+["tend","〜しがちである（tend to do）","w",1,"I [tend] to forget my umbrella on rainy days.","私は雨の日に傘を忘れがちだ。","tend"],
+["postpone","〜を延期する","w",1,"The game was [postponed] because of the snow.","雪のため試合は延期された。","cancel"],
+["minority","少数（派）","w",1,"Only a [minority] of students walk to school.","歩いて通学する生徒はほんの少数だ。"],
+["proposal","提案","w",1,"The club accepted my [proposal] for a new event.","部は新しいイベントについての私の提案を受け入れた。"],
+["predict","〜を予測する","w",1,"It is hard to [predict] the weather in the mountains.","山の天気を予測するのは難しい。"],
+["unconcerned","無関心な、気にしない","w",1,"He seemed [unconcerned] about the test tomorrow.","彼は明日のテストを気にしていない様子だった。"],
+["murder","殺人（事件）","w",1,"The police are still investigating the [murder].","警察はまだその殺人事件を捜査している。"],
+["exist","存在する","w",1,"Do you think ghosts really [exist]?","幽霊は本当に存在すると思う？"],
+["kill time","時間をつぶす","i",1,"We played cards to [kill time] at the airport.","私たちは空港で時間をつぶすためにトランプをした。"],
+["watch out for","〜に気をつける","i",1,"[Watch out for] bikes when you cross the road.","道を渡るときは自転車に気をつけて。","attention"],
+["on the whole","全体としては、概して","i",1,"The concert had a few mistakes, but [on the whole] it was great.","コンサートには少しミスがあったが、全体としてはすばらしかった。","whole"],
+["make one's way through","〜をかき分けて進む","i",1,"She [made her way through] the crowd to the stage.","彼女は人ごみをかき分けてステージへ進んだ。"],
+["ever since","それ以来ずっと","i",1,"I have loved music [ever since] I was a child.","子どものころからずっと音楽が好きだ。"],
+["make a mess","散らかす","i",1,"The puppy [made a mess] in the kitchen.","子犬が台所を散らかした。"],
+["interfere with","〜の邪魔をする","i",1,"Loud noise [interferes with] my sleep.","大きな音が私の睡眠の邪魔をする。"],
+["bride","花嫁","w",1,"The [bride] wore a beautiful white dress.","花嫁は美しい白いドレスを着ていた。"],
+["globe","地球儀、地球","w",1,"He turned the [globe] and pointed to Brazil.","彼は地球儀を回してブラジルを指さした。"],
+["difficulty","困難、難しさ","w",1,"She solved the puzzle without any [difficulty].","彼女は何の苦もなくそのパズルを解いた。"],
+["tendency","傾向","w",1,"He has a [tendency] to talk fast when he is nervous.","彼は緊張すると早口になる傾向がある。","tend"],
+["foster","〜を育む、育成する","w",1,"Group work can [foster] teamwork.","グループ活動はチームワークを育むことができる。"],
+["typical","典型的な、よくある","w",1,"Rice and miso soup is a [typical] Japanese breakfast.","ご飯とみそ汁は典型的な日本の朝食だ。"],
+["weep","（涙を流して）泣く","w",1,"She began to [weep] when she heard the sad news.","悲しい知らせを聞いて彼女は泣き出した。"],
+["illustrate","〜を（例を使って）説明する","w",1,"The teacher used a map to [illustrate] the route.","先生は道順を説明するために地図を使った。"],
+["barely","かろうじて","w",1,"I [barely] caught the last train.","私はかろうじて終電に間に合った。"],
+["frown","顔をしかめる","w",1,"Dad [frowned] when he saw my messy room.","父は散らかった私の部屋を見て顔をしかめた。"],
+["as a general rule","一般的に、原則として","i",1,"[As a general rule], students should not use phones in class.","原則として、生徒は授業中にスマホを使ってはいけない。"],
+["on one's own","ひとりで、自力で","i",1,"He finished the project [on his own].","彼はその課題をひとりで仕上げた。"],
+["go along with","〜に賛成する、従う","i",1,"I'll [go along with] your plan.","君の計画に賛成するよ。"],
+["a series of","一連の","i",1,"There was [a series of] small earthquakes last week.","先週、一連の小さな地震があった。"],
+["in other words","言い換えると","i",1,"He is my mother's brother. [In other words], he is my uncle.","彼は母の兄弟だ。言い換えると、私のおじだ。"],
+["distinct from","〜とは異なる","i",1,"Spoken English is [distinct from] written English in many ways.","話し言葉の英語は多くの点で書き言葉とは異なる。"],
+["lay off","〜を解雇する","i",1,"The factory had to [lay off] fifty workers.","その工場は50人の従業員を解雇しなければならなかった。"],
+["upper","上の（方の）","w",1,"Put the box on the [upper] shelf.","箱を上の棚に置いて。"],
+["cliff","崖","w",1,"We stood at the edge of the [cliff] and looked at the sea.","私たちは崖の端に立って海を眺めた。"],
+["react","反応する","w",1,"How did your friends [react] to the news?","友達はその知らせにどう反応した？"],
+["philosopher","哲学者","w",1,"Socrates was a famous Greek [philosopher].","ソクラテスは有名なギリシャの哲学者だった。"],
+["panic","うろたえる、パニックになる","w",1,"Don't [panic] if you forget a word in your speech.","スピーチで言葉を忘れてもあわてないで。"],
+["review","〜を見直す、再検討する","w",1,"Let's [review] what we learned today.","今日学んだことを見直そう。","check"],
+["tie","〜を結ぶ","w",1,"Please [tie] your shoelaces before you run.","走る前に靴ひもを結んで。"],
+["loyalty","忠誠心、愛着","w",1,"The fans showed great [loyalty] to their team.","ファンたちはチームへの強い愛着を示した。"],
+["ignorance","無知、知らないこと","w",1,"His mistake came from [ignorance] of the rules.","彼の失敗はルールを知らないことから起きた。"],
+["thankfully","ありがたいことに","w",1,"[Thankfully], nobody was hurt in the accident.","ありがたいことに、その事故でけが人はいなかった。","luck"],
+["take pains","苦労する、骨を折る","i",1,"She [took pains] to make the cake look perfect.","彼女はケーキを完璧に見せるために苦労した。"],
+["more or less","だいたい、ほぼ","i",1,"The two bags are [more or less] the same size.","その2つのかばんはだいたい同じ大きさだ。","whole"],
+["live on","〜で生活する、〜を食べて生きる","i",1,"Many students [live on] a small amount of money.","多くの学生は少ないお金で生活している。","survive"],
+["safe and sound","無事に","i",1,"The lost dog came home [safe and sound].","迷子の犬は無事に家に帰ってきた。"],
+["in search of","〜を探して","i",1,"We walked around the town [in search of] a good café.","私たちはいいカフェを探して町を歩き回った。","seek"],
+["take a nap","昼寝をする","i",1,"I [took a nap] after lunch.","昼食後に昼寝をした。"],
+["as far as","〜する限りでは","i",1,"[As far as] I know, the shop is closed today.","私の知る限り、その店は今日休みだ。"],
+
+["in vain","無駄に、むなしく","i",2,"We tried to open the door, but all our efforts were [in vain].","ドアを開けようとしたが、努力はすべて無駄だった。"],
+["cure","治療法、〜を治す","w",2,"Doctors are looking for a [cure] for the disease.","医師たちはその病気の治療法を探している。"],
+["on the contrary","それどころか","i",2,"I'm not tired. [On the contrary], I feel great.","疲れていないよ。それどころか、絶好調だ。"],
+["capable of","〜する能力がある","i",2,"She is [capable of] running ten kilometers.","彼女は10キロ走ることができる。"],
+["argue","言い争う、主張する","w",2,"My brothers often [argue] about video games.","兄弟はよくゲームのことで言い争う。"],
+["emphasize","〜を強調する","w",2,"The coach [emphasized] the importance of practice.","コーチは練習の大切さを強調した。"],
+["struggle","苦労する、もがく","w",2,"Many students [struggle] with English grammar.","多くの生徒が英文法に苦労している。"],
+["invest","投資する","w",2,"The town [invested] a lot of money in a new library.","町は新しい図書館に多くのお金を投資した。"],
+["reject","〜を断る、拒否する","w",2,"The company [rejected] my idea.","会社は私のアイデアを断った。","refuse"],
+["hire","〜を雇う","w",2,"The shop [hired] three new staff members.","その店は新しいスタッフを3人雇った。"],
+["occur","起こる","w",2,"The accident [occurred] late at night.","その事故は夜遅くに起こった。"],
+["priority","優先事項","w",2,"Safety is our top [priority].","安全が私たちの最優先事項だ。"],
+
+["no less than","〜も（多くの）","i",3,"He runs [no less than] five kilometers every day.","彼は毎日5キロも走る。","least"],
+["take after","〜に似ている","i",3,"Ken really [takes after] his father.","ケンは本当に父親に似ている。"],
+["manage","どうにか〜する（manage to do）","w",3,"I [managed] to finish my homework before dinner.","夕食前になんとか宿題を終えた。"],
+["realize","〜に気づく","w",3,"I [realized] that I had left my key at home.","家に鍵を忘れたことに気づいた。","understand"],
+["launch","〜を開始する、発売する","w",3,"The company will [launch] a new phone next month.","その会社は来月新しいスマホを発売する。"],
+["inspect","〜を検査する","w",3,"Workers [inspect] the bridge every year.","作業員が毎年その橋を検査している。","check"],
+["active","活発な、積極的な","w",3,"My grandmother is still very [active].","祖母は今でもとても活動的だ。"],
+["blame A for B","BのことでAを責める","i",3,"He [blamed] his brother for breaking the window.","彼は窓を割ったことで弟を責めた。"],
+["work out","うまくいく、解決する","i",3,"Don't worry. Everything will [work out].","心配しないで。すべてうまくいくよ。"],
+["turn out","〜だとわかる","i",3,"The rumor [turned out] to be false.","そのうわさはうそだとわかった。"],
+["allocate","〜を割り当てる","w",3,"The school [allocated] a room for our club.","学校は私たちの部に部屋を割り当てた。"],
+["grasp","〜を理解する、つかむ","w",3,"It took me a while to [grasp] the main idea.","要点を理解するのに少し時間がかかった。","understand"],
+["tear off","〜をはぎ取る","i",3,"He [tore off] the price tag.","彼は値札をはぎ取った。"],
+["by all means","ぜひどうぞ、もちろん","i",3,"A: May I borrow your pen? B: [By all means].","A: ペンを借りてもいい？ B: もちろんどうぞ。"],
+["mission","任務、使命","w",3,"The astronauts completed their [mission].","宇宙飛行士たちは任務を果たした。"],
+["remarkable","注目すべき、すばらしい","w",3,"She made [remarkable] progress in English.","彼女は英語ですばらしい進歩をとげた。"],
+["accompany","〜に同行する","w",3,"Children must be [accompanied] by an adult.","子どもは大人の同伴が必要だ。"],
+["reverse","〜を逆にする、くつがえす","w",3,"The judge [reversed] the decision.","審判はその判定をくつがえした。"],
+["accomplish","〜を成し遂げる","w",3,"We finally [accomplished] our goal.","私たちはついに目標を成し遂げた。","achieve"],
+["by means of","〜によって、〜を使って","i",3,"They crossed the river [by means of] a small boat.","彼らは小さなボートを使って川を渡った。"],
+["call off","〜を中止する","i",3,"The festival was [called off] because of the typhoon.","台風のため祭りは中止された。","cancel"],
+["refrain from","〜を控える","i",3,"Please [refrain from] talking during the concert.","演奏中のおしゃべりはご遠慮ください。"],
+["have second thoughts","考え直す","i",3,"I [had second thoughts] about buying the bike.","その自転車を買うことを考え直した。"],
+["on good terms","仲が良い","i",3,"I'm [on good terms] with my neighbors.","私は近所の人たちと仲が良い。"],
+["stare at","〜をじっと見つめる","i",3,"The cat [stared at] the bird outside the window.","猫は窓の外の鳥をじっと見つめた。"],
+["keep track of","〜を把握する、記録する","i",3,"This app helps you [keep track of] your study time.","このアプリは勉強時間を記録するのに役立つ。"],
+["up until now","今までは","i",3,"[Up until now], I have never been late for school.","今まで、私は一度も遅刻したことがない。","now"],
+["for instance","たとえば","i",3,"Some fruits, [for instance] apples, are easy to carry.","たとえばリンゴのように、持ち運びやすい果物もある。"],
+["convert","〜を変える、転換する","w",3,"The old school was [converted] into a museum.","古い校舎は博物館に改装された。"],
+["doorway","戸口、出入り口","w",3,"A tall man was standing in the [doorway].","背の高い男性が戸口に立っていた。"],
+["correctly","正しく","w",3,"Please spell your name [correctly].","名前を正しくつづってください。"],
+["liberty","自由","w",3,"People fought hard for [liberty].","人々は自由のために懸命に戦った。"],
+["create","〜を作り出す","w",3,"She [created] a website for her club.","彼女は部のウェブサイトを作った。"],
+["underneath","〜の下に","w",3,"I found my key [underneath] the sofa.","ソファの下で鍵を見つけた。"],
+["factor","要因","w",3,"Sleep is an important [factor] in good health.","睡眠は健康の重要な要因だ。"],
+["go bad","（食べ物が）腐る","i",3,"The milk [went bad] because it was left out.","出しっぱなしにしていたので牛乳が腐った。"],
+["be fed up with","〜にうんざりしている","i",3,"I'm [fed up with] this rainy weather.","この雨続きにはうんざりだ。"],
+["one of these days","近いうちに","i",3,"Let's have dinner together [one of these days].","近いうちに一緒に夕食を食べよう。"],
+["by and large","全体的に、概して","i",3,"[By and large], the school trip was fun.","全体的に、修学旅行は楽しかった。","whole"],
+["do away with","〜を廃止する","i",3,"The school [did away with] the old uniform rule.","学校は古い制服の決まりを廃止した。"],
+["participate in","〜に参加する","i",3,"Everyone can [participate in] the event.","誰でもそのイベントに参加できる。"],
+["achieve","〜を達成する","w",3,"She worked hard to [achieve] her goal.","彼女は目標を達成するために努力した。","achieve"],
+["demand","〜を要求する","w",3,"The workers [demanded] better pay.","労働者たちはより良い賃金を要求した。"],
+["imply","〜をほのめかす","w",3,"His smile [implied] that he knew the answer.","彼の笑みは答えを知っていることをほのめかしていた。"],
+["in exchange","代わりに、交換として","i",3,"I helped him with his homework [in exchange] for lunch.","昼ごはんと引き換えに、彼の宿題を手伝った。"],
+["incident","出来事、事件","w",3,"The police are looking into the [incident].","警察はその事件を調べている。"],
+["justice","正義","w",3,"The hero in the movie fought for [justice].","映画のヒーローは正義のために戦った。"],
+["landscape","風景","w",3,"We enjoyed the beautiful mountain [landscape].","私たちは美しい山の風景を楽しんだ。"],
+["mineral","ミネラル、鉱物","w",3,"Calcium is an important [mineral] for our bones.","カルシウムは骨にとって大切なミネラルだ。"],
+["pay attention","注意を払う","i",3,"Please [pay attention] to the teacher.","先生の話に注意を向けてください。","attention"],
+["permit","〜を許可する","w",3,"Phones are not [permitted] in the test room.","試験会場ではスマホは許可されていない。"],
+["remind","〜に思い出させる","w",3,"Please [remind] me to call Grandma tonight.","今夜おばあちゃんに電話するよう私に言ってね。"],
+["to some extent","ある程度","i",3,"I agree with you [to some extent].","ある程度はあなたに賛成だ。"],
+["accidentally","うっかり、誤って","w",3,"I [accidentally] deleted an important file.","うっかり大事なファイルを消してしまった。","chance"],
+["admit","〜を認める","w",3,"He finally [admitted] that he was wrong.","彼はついに自分が間違っていたと認めた。"],
+["amuse","〜を楽しませる","w",3,"The funny story [amused] the children.","そのおもしろい話は子どもたちを楽しませた。"],
+["as a result","その結果","i",3,"It rained hard. [As a result], the game was canceled.","大雨が降った。その結果、試合は中止になった。"],
+["at least","少なくとも","i",3,"You should exercise [at least] three times a week.","少なくとも週3回は運動したほうがいい。","least"],
+["at most","多くても、せいぜい","i",3,"The trip will take two hours [at most].","その移動はせいぜい2時間しかかからない。"],
+["at random","無作為に、でたらめに","i",3,"The winners were chosen [at random].","当選者は無作為に選ばれた。"],
+["by chance","偶然に","i",3,"I met my old teacher [by chance] at the station.","駅で偶然、昔の先生に会った。","chance"],
+["by then","その時までには","i",3,"The shop will be closed [by then].","その時までには店は閉まっているだろう。"],
+["defend","〜を守る","w",3,"The players [defended] their goal well.","選手たちはうまくゴールを守った。"],
+["detect","〜を見つける、検知する","w",3,"This machine can [detect] smoke.","この機械は煙を検知できる。","check"],
+["drop by","立ち寄る","i",3,"I'll [drop by] your house after school.","放課後に君の家に寄るね。"],
+["figure","〜と考える、計算する（figure out）","w",3,"I can't [figure] out this math problem.","この数学の問題がわからない。","understand"],
+["for a change","気分転換に","i",3,"Let's eat outside [for a change].","気分転換に外で食べよう。"],
+["generation","世代","w",3,"My parents' [generation] grew up without smartphones.","両親の世代はスマホなしで育った。"],
+["imitate","〜をまねる","w",3,"Children often [imitate] their parents.","子どもはよく親のまねをする。"],
+["impression","印象","w",3,"She made a good [impression] on everyone.","彼女はみんなに良い印象を与えた。"],
+["in detail","詳しく","i",3,"He explained the plan [in detail].","彼はその計画を詳しく説明した。"],
+["in the air","空中に、漂って","i",3,"The smell of flowers was [in the air].","花の香りがあたりに漂っていた。"],
+["keep off","〜に近づかない、立ち入らない","i",3,"Please [keep off] the grass.","芝生に入らないでください。"],
+["keep up","（遅れずに）ついていく","i",3,"It's hard to [keep up] with new technology.","新しい技術についていくのは大変だ。"],
+["legally","法律上、合法的に","w",3,"You can't [legally] drive a car until you are eighteen.","18歳になるまで法律上は車を運転できない。"],
+["maintain","〜を維持する","w",3,"It is important to [maintain] good habits.","良い習慣を維持することが大切だ。"],
+["operation","操作、運営、手術","w",3,"The [operation] of this machine is very easy.","この機械の操作はとても簡単だ。"],
+["origin","起源、由来","w",3,"Scientists study the [origin] of the universe.","科学者たちは宇宙の起源を研究している。"],
+["portable","持ち運べる","w",3,"This [portable] charger is very light.","この携帯用充電器はとても軽い。"],
+["promote","〜を促進する、昇進させる","w",3,"The campaign [promotes] healthy eating.","そのキャンペーンは健康的な食生活を促している。"],
+["punish","〜を罰する","w",3,"The teacher [punished] him for cheating.","先生はカンニングをした彼を罰した。"],
+["revolution","革命","w",3,"The smartphone started a [revolution] in communication.","スマホは通信に革命を起こした。"],
+["satisfy","〜を満足させる","w",3,"The result did not [satisfy] everyone.","その結果は全員を満足させはしなかった。"],
+["similarly","同様に","w",3,"Tom loves soccer. [Similarly], his brother loves sports.","トムはサッカーが大好きだ。同様に、弟もスポーツが大好きだ。"],
+["solution","解決策","w",3,"We need to find a [solution] to this problem.","この問題の解決策を見つける必要がある。"],
+
+["survive","生き残る、〜を乗り切る","w",4,"Only a few trees [survived] the storm.","嵐を乗り切った木はわずかだった。","survive"],
+["decline","減少する、〜を断る","w",4,"The number of children is [declining].","子どもの数が減少している。","refuse"],
+["seek","〜を探し求める","w",4,"Many students [seek] advice from their teachers.","多くの生徒が先生に助言を求める。","seek"],
+["install","〜を設置する、インストールする","w",4,"Dad [installed] a new air conditioner.","父は新しいエアコンを取り付けた。"],
+["prohibit","〜を禁止する","w",4,"Smoking is [prohibited] in this building.","この建物内は禁煙だ。"],
+["purchase","〜を購入する","w",4,"You can [purchase] tickets online.","チケットはネットで購入できる。"],
+["adjust","〜を調節する","w",4,"Please [adjust] the volume of the speaker.","スピーカーの音量を調節してください。"],
+["attach","〜を添付する、取り付ける","w",4,"I [attached] a photo to the email.","メールに写真を添付した。"],
+["lack","不足、〜を欠いている","w",4,"[Lack] of sleep makes it hard to study.","睡眠不足だと勉強しにくい。"],
+["resident","住民","w",4,"The [residents] of this town are very friendly.","この町の住民はとても親切だ。"],
+["facility","施設","w",4,"Our school has great sports [facilities].","私たちの学校にはすばらしいスポーツ施設がある。"],
+["device","機器、装置","w",4,"Please turn off all electronic [devices].","電子機器はすべて電源を切ってください。"],
+["consumer","消費者","w",4,"Many [consumers] want cheaper products.","多くの消費者はより安い商品を求めている。"],
+["behavior","行動、ふるまい","w",4,"The teacher praised his good [behavior].","先生は彼の良いふるまいをほめた。"],
+["impact","影響","w",4,"Social media has a big [impact] on young people.","SNSは若者に大きな影響を与えている。"],
+["emotion","感情","w",4,"Music can express strong [emotions].","音楽は強い感情を表現できる。"],
+["response","返答、反応","w",4,"I'm still waiting for a [response] from the company.","まだ会社からの返事を待っている。"],
+["criticism","批判","w",4,"The new rule received a lot of [criticism].","新しい規則は多くの批判を受けた。"],
+["advertisement","広告","w",4,"I saw an [advertisement] for a new game.","新しいゲームの広告を見た。"],
+["source","源、出どころ","w",4,"Fish is a good [source] of protein.","魚はたんぱく質の良い供給源だ。"],
+["current","現在の","w",4,"What is the [current] temperature outside?","外の現在の気温は何度？","now"],
+["urgent","緊急の","w",4,"I have an [urgent] message for you.","あなたに急ぎの伝言がある。"],
+["artificial","人工の","w",4,"This lake is not natural. It is [artificial].","この湖は自然のものではない。人工だ。"],
+["potential","可能性のある、潜在的な","w",4,"We talked about [potential] problems with the plan.","その計画で起こりうる問題について話し合った。"],
+["professional","プロの、専門的な","w",4,"He wants to be a [professional] soccer player.","彼はプロのサッカー選手になりたい。"],
+["beneficial","有益な","w",4,"Regular exercise is [beneficial] to your health.","定期的な運動は健康に良い。"],
+["initial","最初の","w",4,"My [initial] plan was to go by bus.","最初の計画ではバスで行くつもりだった。"],
+["fortunately","幸運にも","w",4,"[Fortunately], the rain stopped before the game.","幸運にも、試合の前に雨がやんだ。","luck"],
+["currently","現在は","w",4,"My sister is [currently] studying in Canada.","姉は現在カナダで勉強している。","now"],
+["previously","以前に","w",4,"I [previously] lived in Osaka.","私は以前、大阪に住んでいた。"]
+];
+
+// 信号ことば [英語, 意味, 種類, 例文, 訳]  種類 rev=逆転 con=対比 add=追加 res=結果・理由 ex=例
+const SIG=[
+["however","しかし","rev","I studied hard. [However], I failed the test.","一生懸命勉強した。しかし、テストに落ちた。"],
+["although","〜だけれど","rev","[Although] it was cold, we went swimming.","寒かったけれど、私たちは泳ぎに行った。"],
+["despite","〜にもかかわらず","rev","[Despite] the rain, the game continued.","雨にもかかわらず、試合は続いた。"],
+["nevertheless","それでも","rev","The test was very hard. [Nevertheless], she got a perfect score.","テストはとても難しかった。それでも、彼女は満点を取った。"],
+["unfortunately","残念ながら","rev","We planned a picnic. [Unfortunately], it rained all day.","ピクニックを計画した。残念ながら、一日中雨だった。"],
+["even though","〜なのに、たとえ〜でも","rev","He went to school [even though] he had a cold.","彼は風邪をひいていたのに学校へ行った。"],
+["in spite of","〜にもかかわらず","rev","[In spite of] his injury, he finished the race.","けがにもかかわらず、彼はレースを完走した。"],
+["on the other hand","一方で","con","My brother likes math. [On the other hand], I like English.","兄は数学が好きだ。一方で、私は英語が好きだ。"],
+["while","〜な一方で","con","My sister loves cats, [while] I prefer dogs.","姉は猫が大好きな一方で、私は犬のほうが好きだ。"],
+["unlike","〜とちがって","con","[Unlike] my father, I can't swim well.","父とちがって、私はうまく泳げない。"],
+["compared to","〜とくらべると","con","[Compared to] Tokyo, my town is very quiet.","東京とくらべると、私の町はとても静かだ。"],
+["instead","その代わりに","con","There was no bus, so we walked [instead].","バスがなかったので、代わりに歩いた。"],
+["in addition","さらに","add","This phone is cheap. [In addition], it has a great camera.","このスマホは安い。さらに、カメラもすばらしい。"],
+["moreover","そのうえ","add","Walking is good exercise. [Moreover], it costs nothing.","歩くことは良い運動だ。そのうえ、お金もかからない。"],
+["furthermore","さらに","add","The hotel was clean. [Furthermore], the staff were very kind.","そのホテルは清潔だった。さらに、スタッフもとても親切だった。"],
+["in fact","実際に","add","He is a good cook. [In fact], he won a cooking contest.","彼は料理が上手だ。実際、料理コンテストで優勝した。"],
+["besides","そのうえ、それに","add","I don't want to go out. [Besides], it's raining.","出かけたくない。それに、雨も降っている。"],
+["therefore","だから、したがって","res","I missed the bus. [Therefore], I was late for school.","バスに乗り遅れた。だから、学校に遅刻した。"],
+["thus","このように、したがって","res","The new road is shorter. [Thus], drivers can save time.","新しい道は短い。したがって、運転する人は時間を節約できる。"],
+["in this way","こうして","res","She practiced every day. [In this way], she became a good pianist.","彼女は毎日練習した。こうして、上手なピアニストになった。"],
+["that is why","そういうわけで","res","I love animals. [That is why] I want to be a vet.","動物が大好きだ。そういうわけで、獣医になりたい。"],
+["because","なぜなら、〜なので","res","I stayed home [because] I was sick.","具合が悪かったので、家にいた。"],
+["since","〜なので","res","[Since] it was late, we took a taxi.","遅かったので、私たちはタクシーに乗った。"],
+["because of","〜のせいで、〜が原因で","res","The train stopped [because of] the strong wind.","強風のせいで電車が止まった。"],
+["due to","〜が原因で","res","The event was canceled [due to] the typhoon.","台風が原因でイベントは中止された。"],
+["for example","たとえば","ex","I like many sports. [For example], I play tennis and soccer.","いろいろなスポーツが好きだ。たとえば、テニスやサッカーをする。"]
+];
+const SIGCAT={rev:["逆転","緑"],con:["対比","緑"],add:["追加","黄色"],res:["結果・理由","黄色"],ex:["例","黄色"]};
+const SIG_EXISTING={"as a result":"res","for instance":"ex"};
+
+// 筆記2 [英文(（　）が空所), 正解, ダミー3つ, どこを見るか]
+const H2=[
+["Many people in Japan drink green tea every day. It has been popular for hundreds of years. (　), young people today often choose coffee or soft drinks. Some tea companies are now making new tea drinks to attract them.","However",["For example","As a result","In addition"],"「何百年も人気」⇔「若い人はコーヒーを選ぶ」で、話がひっくり返っている。","日本では多くの人が毎日緑茶を飲む。緑茶は何百年も人気がある。しかし、今の若い人はコーヒーや清涼飲料水を選ぶことが多い。そこで、若者を引きつけるために新しいお茶の飲み物を作っている会社もある。"],
+["Bees are very important for farmers. They carry pollen from flower to flower, which helps plants grow fruit. (　), the number of bees has been falling in many countries. Scientists say this could cause problems for food production.","Unfortunately",["Therefore","For instance","Moreover"],"「ハチは大切」の後に「数が減っている」という悪い知らせ。逆転の中でも「残念ながら」。","ハチは農家にとってとても大切だ。花から花へ花粉を運び、植物が実をつけるのを助けている。残念ながら、多くの国でハチの数が減っている。これが食料生産に問題を起こすかもしれないと科学者は言う。"],
+["Some schools have started using tablets in class. Students can look up information quickly and watch videos about their lessons. (　), teachers can easily check each student's progress. Because of these benefits, more schools are likely to use tablets.","In addition",["However","Instead","Nevertheless"],"「生徒に良い点」→「先生にも良い点」。良い話が同じ向きに続いている。","授業でタブレットを使い始めた学校がある。生徒はすばやく情報を調べたり、授業に関する動画を見たりできる。さらに、先生は生徒一人ひとりの進み具合を簡単に確認できる。こうした利点から、タブレットを使う学校は増えそうだ。"],
+["In the past, people in many towns bought food at small local shops. (　), most people now shop at large supermarkets. This is because supermarkets sell many kinds of products at low prices.","However",["For example","Therefore","In addition"],"「昔は小さな店」⇔「今は大きなスーパー」。In the past と now が反対。","昔は、多くの町の人々が地元の小さな店で食料を買っていた。しかし、今ではほとんどの人が大きなスーパーで買い物をする。スーパーはいろいろな商品を安く売っているからだ。"],
+["Riding a bicycle has many good points. It does not cause air pollution, and it is good exercise. (　), some cities have built special roads only for bicycles. These roads make cycling safer and more popular.","As a result",["However","Instead","Nevertheless"],"「自転車には良い点が多い」だから「専用道路を作った」。原因→結果。","自転車に乗ることには良い点がたくさんある。大気汚染を起こさないし、良い運動にもなる。その結果、自転車専用の道路を作った都市もある。こうした道路のおかげで、自転車はより安全になり人気も高まっている。"],
+["Some people believe that playing video games is a waste of time. (　), a recent study showed that some games can improve players' memory. Because of this, some teachers now use games in their lessons.","However",["Therefore","For example","In addition"],"「時間の無駄と思う人がいる」⇔「記憶力が上がるという研究」。考えがひっくり返っている。","テレビゲームは時間の無駄だと考える人もいる。しかし、最近の研究で、記憶力を高めるゲームもあることがわかった。このため、今では授業でゲームを使う先生もいる。"],
+["Many old buildings in Europe are now being used in new ways. (　), a church in the Netherlands has been changed into a bookstore. Visitors can buy books while enjoying the old windows and ceilings.","For example",["However","As a result","Instead"],"「古い建物が新しい使い方をされている」の具体例として「教会が本屋に」。","ヨーロッパの多くの古い建物が、今では新しい使い方をされている。たとえば、オランダのある教会は本屋に変わった。訪れた人は古い窓や天井を楽しみながら本を買うことができる。"],
+["Mt. Fuji is the most famous mountain in Japan, and many people climb it every summer. (　), the large number of climbers has caused problems such as trash on the trails. To protect the mountain, climbers now have to pay a fee.","However",["For example","Moreover","Instead"],"「有名で人気」⇔「登山者が多すぎてゴミ問題」。良い話から問題の話へ。","富士山は日本で一番有名な山で、毎年夏に多くの人が登る。しかし、登山者が多いことで、登山道のゴミなどの問題が起きている。山を守るため、今では登山者は料金を払わなければならない。"],
+["Kenji wanted to become a professional soccer player, so he practiced hard every day. However, he was badly injured when he was 17. (　), he could not play soccer for a year. Even so, he never gave up.","As a result",["Instead","For example","On the other hand"],"「大けがをした」だから「1年サッカーができなかった」。原因→結果。","ケンジはプロのサッカー選手になりたくて、毎日一生懸命練習した。しかし、17歳のときに大けがをした。その結果、1年間サッカーができなかった。それでも、彼は決してあきらめなかった。"],
+["Living in a big city can be very expensive. Rent is high, and food costs more than in the countryside. (　), many young people still choose to move to cities. They say there are more jobs and exciting things to do there.","Nevertheless",["Therefore","For example","In addition"],"空所の後ろの still（それでもなお）がカギ。「高いのに、それでも引っ越す」。","大都市で暮らすのはとてもお金がかかることがある。家賃は高く、食べ物も田舎より高い。それでも、多くの若者がなお都会へ移ることを選ぶ。都会には仕事も楽しいことも多いと彼らは言う。"],
+["Some animals sleep for many months in winter. (　), bears sleep in their dens and do not eat for a long time. During this time, their hearts beat much more slowly than usual.","For instance",["However","Therefore","Instead"],"「冬に何か月も眠る動物がいる」の具体例として「クマ」。","冬に何か月も眠る動物がいる。たとえば、クマは巣穴で眠り、長いあいだ何も食べない。このあいだ、心臓はふだんよりずっとゆっくり動く。"],
+["Paper books are still popular with many readers. (　), e-books are becoming more common because people can carry hundreds of them in one small device.","On the other hand",["As a result","For example","Moreover"],"「紙の本」と「電子書籍」の2つを並べて比べている。対比。","紙の本は今でも多くの読者に人気がある。一方で、小さな端末1台に何百冊も入れて持ち歩けるため、電子書籍もふつうになってきている。"],
+["Tomatoes grow well in warm places with a lot of sunshine. (　) many farmers in this cold area grow them in greenhouses in winter.","That is why",["Although","For example,","Instead,"],"「トマトは暖かい場所でよく育つ」だから「寒い地域では温室で育てる」。理由→結果。","トマトは日差しの多い暖かい場所でよく育つ。そういうわけで、この寒い地域の多くの農家は冬に温室でトマトを育てている。"],
+["The city library will be closed next week (　) workers are repairing the roof. Students who want to borrow books should go this week.","because",["although","instead of","for example"],"「来週休館」の理由が「屋根の修理」。後ろが理由なので because。","屋根の修理をするので、市の図書館は来週休館になる。本を借りたい生徒は今週のうちに行ったほうがいい。"],
+["(　) the heavy rain, the marathon was held as planned. More than 3,000 runners took part, and many people cheered along the road.","Despite",["Because of","Instead of","In addition to"],"「大雨」なのに「予定どおり開催」。予想と反対の結果なので逆転。","大雨にもかかわらず、マラソンは予定どおり行われた。3,000人以上のランナーが参加し、沿道では多くの人が応援した。"],
+["Our class planned to visit the zoo on our school trip. However, the tickets were too expensive. (　), we visited a science museum in the city.","Instead",["For example","In addition","Similarly"],"「動物園は高すぎた」ので、その代わりに「科学館へ」。","私たちのクラスは修学旅行で動物園に行く予定だった。しかし、入場券が高すぎた。その代わりに、市内の科学館を訪れた。"],
+["Eating breakfast gives you energy for the morning. (　), it helps you focus better in class. Doctors say students should not skip it.","Moreover",["However","Instead","Nevertheless"],"「朝食でエネルギーが出る」に「集中力も上がる」と良い点を追加。","朝食をとると午前中のエネルギーになる。そのうえ、授業に集中しやすくなる。生徒は朝食を抜くべきではないと医師は言う。"],
+["(　) his older brother, who loves sports, Taro prefers reading books at home.","Unlike",["Because of","In addition to","Instead of"],"「スポーツ好きの兄」と「家で読書が好きな太郎」を比べて違いを言っている。","スポーツ好きの兄とちがって、タロウは家で本を読むほうが好きだ。"],
+["The bridge in our town is over 100 years old and is no longer safe. (　), the city has decided to build a new one next year.","Therefore",["However","For instance","On the other hand"],"「古くて危ない」だから「新しい橋を作る」。原因→結果。","町の橋は100年以上たっていて、もう安全ではない。だから、市は来年新しい橋を作ることに決めた。"]
+];
+const TIERNAME={1:"過去問の正解",2:"よく出る",3:"動画の頻出",4:"おすすめ",0:"信号ことば"};
+const items=DATA.map(d=>{
+  const m=d[4].match(/\[(.+?)\]/);
+  return {id:d[0],en:d[0],ja:d[1],kind:d[2],tier:d[3],sent:d[4],sentJa:d[5],grp:d[6]||null,ans:m?m[1]:d[0]};
+});
+for(const it of items){ if(SIG_EXISTING[it.id]) it.sig=SIG_EXISTING[it.id]; }
+for(const d of SIG){ const m=d[3].match(/\[(.+?)\]/); items.push({id:d[0],en:d[0],ja:d[1],kind:"i",tier:0,sent:d[3],sentJa:d[4],grp:null,ans:m?m[1]:d[0],sig:d[2]}); }
+const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+
+// ---------- storage (best effort) ----------
+const KEY="eiken2tango_review_v1";
+function loadReview(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
+function saveReview(r){try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}}
+let review=loadReview();
+for(const k of Object.keys(review)) if(!byId[k]) delete review[k];
+
+// ---------- helpers ----------
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function norm(s){return s.toLowerCase().replace(/[’']/g,"'").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim()}
+// ネタ用・ロボット系の声は使わない
+const BAD_VOICE=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe|fred|junior|ralph|kathy|princess|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+const GOOD_VOICE=["Ava","Samantha","Allison","Susan","Zoe","Nicky","Evan","Tom","Alex","Joelle","Nathan","Google US English","Microsoft Aria","Microsoft Jenny","Microsoft Guy","Microsoft Zira","Microsoft David","Karen","Daniel","Moira","Serena","Kate","Google UK English Female"];
+function enVoices(){
+  try{
+    return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!BAD_VOICE.test(v.name));
+  }catch(e){return []}
+}
+function voiceScore(v){
+  let sc=0; const i=GOOD_VOICE.findIndex(n=>v.name.indexOf(n)===0||v.name.includes(n));
+  if(i>=0) sc+=100-i;
+  if(/premium|enhanced|natural|neural|online/i.test(v.name)) sc+=50;
+  if(/en[-_]US/i.test(v.lang)) sc+=20;
+  return sc;
+}
+function bestVoice(){
+  const vs=enVoices(); const want=$("#voiceSel").value;
+  if(want){ const v=vs.find(x=>x.name===want); if(v) return v; }
+  return vs.sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null;
+}
+function fillVoices(){
+  const sel=$("#voiceSel"); if(!sel) return;
+  const vs=enVoices().sort((a,b)=>voiceScore(b)-voiceScore(a));
+  let saved=""; try{saved=localStorage.getItem("eiken2tango_voice")||""}catch(e){}
+  sel.innerHTML='<option value="">自動（おすすめ）</option>'+vs.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}（${esc(v.lang)}）</option>`).join("");
+  if(saved && vs.some(v=>v.name===saved)) sel.value=saved;
+}
+function speak(text){
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/\[|\]/g,""));
+    const v=bestVoice();
+    if(v){ u.voice=v; u.lang=v.lang; } else u.lang="en-US";
+    u.rate=parseFloat($("#rate").value)||0.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const say=w=>w.replace(/one's/g,"one's").replace(/A for B/,"A for B");
+function blankSent(it){return esc(it.sent).replace(/\[(.+?)\]/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>')}
+function filledSent(it){return esc(it.sent).replace(/\[(.+?)\]/,'<b style="color:var(--teal-d)">$1</b>')}
+
+// ---------- state ----------
+let mode="meaning", reviewSub="meaning", queue=[], idx=0, score=0, answered=false, wrongList=[];
+function getSel(name){const e=document.querySelector(`input[name=${name}]:checked`);return e?e.value:null}
+function pool(){
+  if(mode==="review") return items.filter(x=>review[x.id]);
+  if(mode==="hikki2") return H2.map((q,i)=>({h2:i}));
+  const tv=getSel("tier");
+  if(tv==="sig") return items.filter(x=>x.sig);
+  const t=+tv, k=getSel("kind");
+  return items.filter(x=>x.tier>=1 && x.tier<=t && (k==="all"||x.kind===k));
+}
+function updatePoolInfo(){
+  const p=pool();
+  $("#poolInfo").textContent=`対象 ${p.length}語`;
+  $("#startBtn").disabled=p.length<1;
+  if(mode==="hikki2") $("#poolInfo").textContent=`全 ${p.length}問`;
+  const ri=$("#reviewInfo"), rm=$("#reviewModes");
+  if(mode==="review"){
+    ri.classList.remove("hide");
+    ri.textContent=p.length?`苦手リストに ${p.length}語 あります。2回続けて正解するとリストから外れます。`:"苦手リストは空です。ほかのモードで間違えた語がここにたまります。";
+    rm.innerHTML=["meaning","sentence","write"].map(m=>`<label class="chip"><input type="radio" name="rsub" value="${m}" ${m===reviewSub?"checked":""}>${({meaning:"意味4択",sentence:"例文4択",write:"書き取り"})[m]}</label>`).join("");
+    rm.querySelectorAll("input").forEach(i=>i.onchange=()=>reviewSub=i.value);
+    document.querySelectorAll("#tierSel, .set h3:nth-of-type(1), .set h3:nth-of-type(2)").forEach(()=>{});
+  }else{ri.classList.add("hide");rm.innerHTML=""}
+}
+
+// ---------- tabs ----------
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); mode=b.dataset.mode;
+  $("#quiz").classList.add("hide");
+  if(mode==="list"){ $("#setup").classList.add("hide"); renderList(); }
+  else { $("#listView").classList.add("hide"); $("#setup").classList.remove("hide");
+    $("#vocabSet").classList.toggle("hide",mode==="hikki2"||mode==="review"); $("#h2Set").classList.toggle("hide",mode!=="hikki2");
+    updatePoolInfo(); }
+});
+document.querySelectorAll("#setup input").forEach(i=>i.addEventListener("change",updatePoolInfo));
+
+// ---------- quiz ----------
+$("#startBtn").onclick=()=>{
+  const p=shuffle(pool()); const n=+getSel("num");
+  queue=p.slice(0,Math.min(n,p.length)); idx=0; score=0; wrongList=[];
+  $("#setup").classList.add("hide"); $("#quiz").classList.remove("hide");
+  render();
+};
+function qMode(){return mode==="review"?reviewSub:mode}
+function pickDistractors(it,n,field){
+  if(it.sig){
+    const others=items.filter(x=>x.sig && x.sig!==it.sig);
+    const out=[], used=new Set([it.sig]);
+    for(const x of shuffle(others)){ if(used.has(x.sig)) continue; used.add(x.sig); out.push(x); if(out.length===n) break; }
+    return out;
+  }
+  const same=items.filter(x=>x.id!==it.id && x.kind===it.kind && !(it.grp && x.grp===it.grp) && x[field]!==it[field]);
+  const out=[]; const seen=new Set([it[field]]);
+  for(const x of shuffle(same)){ if(seen.has(x[field])) continue; seen.add(x[field]); out.push(x); if(out.length===n) break; }
+  return out;
+}
+function render(){
+  answered=false;
+  const it=queue[idx], q=$("#quiz"), m=qMode(), tot=queue.length;
+  let h=`<div class="prog"><span>${idx+1} / ${tot}</span><span>正解 ${score}</span></div><div class="bar"><i style="width:${idx/tot*100}%"></i></div>`;
+  if(mode==="hikki2"){ renderH2(); return; }
+  h+=`<div><span class="tag">${it.sig&&it.tier===0?"信号ことば":(it.kind==="i"?"熟語":"単語")}</span></div>`;
+  if(m==="meaning"){
+    h+=`<div class="q-word">${esc(it.en)}</div><div style="text-align:center"><button class="speak" id="sp1">🔊 発音</button></div>`;
+    h+=`<p class="muted" style="text-align:center;margin:8px 0 0">意味として正しいものは？</p>`;
+    const opts=shuffle([it,...pickDistractors(it,3,"ja")]);
+    h+=`<div class="choices">${opts.map((o,i)=>`<button class="choice" data-id="${o.id}"><b>${i+1}</b><span>${esc(o.ja)}</span></button>`).join("")}</div>`;
+  }else if(m==="sentence"){
+    h+=`<p class="q-sent">${blankSent(it)}</p>`;
+    if($("#showJa").checked) h+=`<p class="q-ja">${esc(it.sentJa)}</p>`;
+    const opts=shuffle([it,...pickDistractors(it,3,"ans")]);
+    const capS=/^\[/.test(it.sent);
+    const fmt=a=>capS? a.charAt(0).toUpperCase()+a.slice(1) : (/^[A-Z][a-z]/.test(a)&&!/^I\b/.test(a)? a.charAt(0).toLowerCase()+a.slice(1) : a);
+    h+=`<div class="choices">${opts.map((o,i)=>`<button class="choice" data-id="${o.id}"><b>${i+1}</b><span>${esc(fmt(o.ans))}</span></button>`).join("")}</div>`;
+  }else{
+    h+=`<p style="margin:8px 0 4px;font-weight:700">「${esc(it.ja)}」</p><p class="q-sent">${blankSent(it)}</p><p class="q-ja">${esc(it.sentJa)}</p>`;
+    h+=`<input class="write" id="wIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに英語で書く">`;
+    h+=`<div class="acts"><button class="btn sub small" id="hintBtn">ヒント（最初の文字）</button><button class="btn" id="chkBtn">答え合わせ</button></div>`;
+  }
+  h+=`<div class="fb" id="fb"></div><div class="acts hide" id="nextWrap"><button class="btn" id="nextBtn">${idx+1<tot?"次へ":"結果を見る"}</button></div>`;
+  q.innerHTML=h;
+  if(m==="meaning") $("#sp1").onclick=()=>speak(it.en);
+  if(m==="write"){
+    const inp=$("#wIn"); inp.focus();
+    let hint=0;
+    $("#hintBtn").onclick=()=>{hint=Math.min(hint+1,it.ans.length);inp.placeholder=it.ans.slice(0,hint)+"…";};
+    $("#chkBtn").onclick=()=>checkWrite(it);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){ if(!answered) checkWrite(it); else next(); }});
+  }else{
+    q.querySelectorAll(".choice").forEach(b=>b.onclick=()=>choose(it,b));
+  }
+  $("#nextBtn").onclick=next;
+}
+function sigBadge(c){const [n,col]=SIGCAT[c];const bg=col==="緑"?"#d9f2dc":"#fff3b8";return `<span class="tag" style="background:${bg};color:#333">${n}（${col}）</span>`}
+function sigOf(word){const w=word.toLowerCase().replace(/,$/,"");const it=byId[w];return it&&it.sig?it.sig:null}
+function renderH2(){
+  const q=$("#quiz"), tot=queue.length, d=H2[queue[idx].h2];
+  let h=`<div class="prog"><span>${idx+1} / ${tot}</span><span>正解 ${score}</span></div><div class="bar"><i style="width:${idx/tot*100}%"></i></div>`;
+  h+=`<p class="muted" style="margin:0 0 6px">（　）に入る言葉は？</p><p class="q-sent">${esc(d[0]).replace("（　）",'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>').replace("(　)",'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>')}</p>`;
+  const opts=shuffle([d[1],...d[2]]);
+  h+=`<div class="choices">${opts.map((o,i)=>`<button class="choice" data-v="${esc(o)}"><b>${i+1}</b><span>${esc(o)}</span></button>`).join("")}</div>`;
+  h+=`<div class="fb" id="fb"></div><div class="acts hide" id="nextWrap"><button class="btn" id="nextBtn">${idx+1<tot?"次へ":"結果を見る"}</button></div>`;
+  q.innerHTML=h;
+  q.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+    if(answered) return; answered=true;
+    const ok=b.dataset.v===d[1];
+    q.querySelectorAll(".choice").forEach(x=>{x.disabled=true; if(x.dataset.v===d[1]) x.classList.add("ok");});
+    if(!ok) b.classList.add("ng");
+    if(ok) score++; else wrongList.push({en:d[1],ja:"筆記2 第"+(queue[idx].h2+1)+"問"});
+    const c=sigOf(d[1]); const fb=$("#fb"); fb.className="fb "+(ok?"ok":"ng");
+    let cw=""; if(!ok){const c2=sigOf(b.dataset.v); cw=`<div class="muted">選んだ ${esc(b.dataset.v)} は ${c2?sigBadge(c2):"ここでは合わない言葉"}</div>`;}
+    fb.innerHTML=`<div class="h">${ok?"⭕ 正解！":"❌ ざんねん"}</div><div>答え：<b>${esc(d[1])}</b> ${c?sigBadge(c):""}</div>${cw}<div class="ex">${esc(d[3])}</div><div class="muted" style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc">【和訳】${esc(d[4]||"")}</div>`;
+    $("#nextWrap").classList.remove("hide"); $("#nextBtn").focus();
+  });
+  $("#nextBtn").onclick=next;
+}
+function choose(it,btn){
+  if(answered) return; answered=true;
+  const ok=btn.dataset.id===it.id;
+  $("#quiz").querySelectorAll(".choice").forEach(b=>{b.disabled=true; if(b.dataset.id===it.id) b.classList.add("ok");});
+  if(!ok) btn.classList.add("ng");
+  let extra="";
+  if(!ok){const w=byId[btn.dataset.id]; extra=`<div class="muted" style="margin-top:6px">選んだ「${esc(qMode()==="meaning"?w.ja:w.ans)}」は <b>${esc(w.en)}</b>（${esc(w.ja)}）</div>`;}
+  finish(it,ok,extra);
+}
+function checkWrite(it){
+  if(answered) return;
+  const v=norm($("#wIn").value); if(!v) return;
+  answered=true;
+  const ansN=norm(it.ans), baseN=norm(it.en);
+  let ok=false, note="";
+  if(v===ansN) ok=true;
+  else if(v===baseN){ ok=true; note=`<div class="muted">原形で正解！ 例文の中では <b>${esc(it.ans)}</b> の形になります。</div>`; }
+  else{
+    const d=lev(v,ansN);
+    if(d<=1) note=`<div class="muted">おしい！ あと1文字。あなたの答え：${esc($("#wIn").value)}</div>`;
+    else note=`<div class="muted">あなたの答え：${esc($("#wIn").value)}</div>`;
+  }
+  $("#wIn").disabled=true; $("#hintBtn").disabled=true; $("#chkBtn").disabled=true;
+  finish(it,ok,note);
+}
+function lev(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function finish(it,ok,extra){
+  if(ok) score++; else wrongList.push(it);
+  // 苦手リスト：間違えたら2、正解なら1減らす
+  if(!ok) review[it.id]=2; else if(review[it.id]){ review[it.id]--; if(review[it.id]<=0) delete review[it.id]; }
+  saveReview(review);
+  const fb=$("#fb"); fb.className="fb "+(ok?"ok":"ng");
+  const catB=it.sig?` ${sigBadge(it.sig)}`:"";
+  fb.innerHTML=`<div class="h">${ok?"⭕ 正解！":"❌ ざんねん"}</div><div><b>${esc(it.en)}</b>：${esc(it.ja)}${catB}</div>${extra}<div class="ex">${filledSent(it)} <button class="speak" id="sp2">🔊 例文</button></div><div class="muted">${esc(it.sentJa)}</div>`;
+  $("#sp2").onclick=()=>speak(it.sent);
+  $("#nextWrap").classList.remove("hide");
+  const nb=$("#nextBtn"); if(qMode()!=="write") nb.focus();
+}
+function next(){ idx++; if(idx<queue.length) render(); else showResult(); }
+function showResult(){
+  const tot=queue.length, q=$("#quiz");
+  let h=`<div class="result"><p>おつかれさま！</p><div class="big">${score} / ${tot}</div></div>`;
+  if(wrongList.length){
+    h+=`<p style="margin-top:16px;font-weight:700">まちがえた語（苦手リストに追加済み）</p><table class="list">${wrongList.map(w=>`<tr><td class="en">${esc(w.en)}</td><td>${esc(w.ja)}</td><td><button class="speak" data-s="${esc(w.en)}">🔊</button></td></tr>`).join("")}</table>`;
+  }else h+=`<p style="text-align:center">全問正解！🎉</p>`;
+  h+=`<div class="acts"><button class="btn sub" id="backBtn">設定にもどる</button><button class="btn" id="againBtn">同じ設定でもう一度</button></div>`;
+  q.innerHTML=h;
+  q.querySelectorAll(".speak").forEach(b=>b.onclick=()=>speak(b.dataset.s));
+  $("#backBtn").onclick=()=>{q.classList.add("hide");$("#setup").classList.remove("hide");updatePoolInfo();};
+  $("#againBtn").onclick=()=>$("#startBtn").onclick();
+}
+
+// ---------- list ----------
+function renderList(){
+  const v=$("#listView"); v.classList.remove("hide");
+  let h=`<div class="row" style="margin-bottom:10px"><label class="chip"><input type="checkbox" class="lt" value="v" checked>単語・熟語</label><label class="chip"><input type="checkbox" class="lt" value="0" checked>信号ことば</label></div><table class="list" id="lt"></table>`;
+  v.innerHTML=h;
+  const draw=()=>{
+    const on=[...v.querySelectorAll(".lt:checked")].map(x=>x.value);
+    const rows=items.filter(x=>x.tier===0?on.includes("0"):on.includes("v"));
+    $("#lt").innerHTML=rows.map(x=>`<tr><td class="en">${esc(x.en)}${x.sig?" "+sigBadge(x.sig):""}${review[x.id]?' <span class="tag" style="background:var(--ng-l);color:var(--ng)">苦手</span>':""}</td><td>${esc(x.ja)}<div class="muted">${esc(x.sent.replace(/\[|\]/g,""))}</div></td><td><button class="speak" data-s="${esc(x.en)}">🔊</button></td></tr>`).join("");
+    $("#lt").querySelectorAll(".speak").forEach(b=>b.onclick=()=>speak(b.dataset.s));
+  };
+  v.querySelectorAll(".lt").forEach(c=>c.onchange=draw); draw();
+}
+updatePoolInfo();
+if(window.speechSynthesis){ fillVoices(); speechSynthesis.onvoiceschanged=fillVoices; }
+$("#voiceSel").onchange=()=>{try{localStorage.setItem("eiken2tango_voice",$("#voiceSel").value)}catch(e){}};
+$("#voiceTest").onclick=()=>speak("Hello! Let's study English together.");
+</script>
+</body>
+</html>
