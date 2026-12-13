@@ -18,6 +18,7 @@ header p{margin:2px 0 0;font-size:13px;opacity:.9}
 nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav button{flex:1 0 auto;border:0;background:none;padding:12px 14px;font:inherit;font-size:15px;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer}
 nav button.on{color:var(--teal-d);border-color:var(--teal);font-weight:700}
+nav a.ext{flex:1 0 auto;display:flex;align-items:center;padding:12px 14px;font-size:15px;color:#fff;background:var(--teal);text-decoration:none;white-space:nowrap;font-weight:700}
 main{max-width:680px;margin:0 auto;padding:16px}
 .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -60,6 +61,12 @@ table.list td.en{font-weight:700;white-space:nowrap}
 .muted{color:var(--sub);font-size:14px}
 footer{max-width:680px;margin:10px auto 30px;padding:0 16px;font-size:12px;color:var(--sub);line-height:1.6}
 .hide{display:none!important}
+.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;font:inherit;cursor:pointer}
+.step .num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step .t{font-weight:700;font-size:17px}
+.step .d{font-size:14px;color:var(--sub)}
+.step.done{border-color:var(--ok);background:var(--ok-l)}
+.step.done .num{background:var(--ok)}
 </style>
 </head>
 <body>
@@ -68,15 +75,22 @@ footer{max-width:680px;margin:10px auto 30px;padding:0 16px;font-size:12px;color
   <p>単語・熟語・信号ことば・筆記2</p>
 </header>
 <nav id="tabs">
-  <button data-mode="meaning" class="on">意味4択</button>
-  <button data-mode="sentence">例文4択</button>
-  <button data-mode="write">書き取り</button>
-  <button data-mode="hikki2">筆記2</button>
+  <button data-mode="home" class="on">今日のメニュー</button>
   <button data-mode="review">苦手復習</button>
   <button data-mode="list">一覧</button>
+  <a class="ext" href="https://www.eigo-duke.com/tango/eiken2.html" target="_blank" rel="noopener">英語漬け 単語 ↗</a>
+  <a class="ext" href="https://www.eigo-duke.com/tango/eiken2jukugo.html" target="_blank" rel="noopener" style="border-left:1px solid rgba(255,255,255,.4)">英語漬け 熟語 ↗</a>
 </nav>
 <main>
-  <section id="setup" class="card set">
+  <section id="home" class="card">
+    <h2 style="margin:0 0 4px;font-size:20px">今日のメニュー</h2>
+    <p class="muted" style="margin:0 0 12px">上から順番に押すだけ。全部で15分くらい。</p>
+    <div id="steps" style="display:grid;gap:10px"></div>
+    <p class="muted" style="margin:16px 0 8px">英語漬けで単語と熟語（押すと別のタブで開きます）</p>
+    <div id="extSteps" style="display:grid;gap:10px"></div>
+    <p class="muted" id="doneMsg" style="margin:14px 0 0;text-align:center"></p>
+  </section>
+  <section id="setup" class="card set hide">
     <div id="vocabSet">
     <h3>出題</h3>
     <div class="row" id="tierSel">
@@ -330,10 +344,20 @@ const SIG=[
 ["since","〜なので","res","[Since] it was late, we took a taxi.","遅かったので、私たちはタクシーに乗った。"],
 ["because of","〜のせいで、〜が原因で","res","The train stopped [because of] the strong wind.","強風のせいで電車が止まった。"],
 ["due to","〜が原因で","res","The event was canceled [due to] the typhoon.","台風が原因でイベントは中止された。"],
-["for example","たとえば","ex","I like many sports. [For example], I play tennis and soccer.","いろいろなスポーツが好きだ。たとえば、テニスやサッカーをする。"]
+["for example","たとえば","ex","I like many sports. [For example], I play tennis and soccer.","いろいろなスポーツが好きだ。たとえば、テニスやサッカーをする。"],
+["even so","それでも","rev","It was raining hard. [Even so], we went to the park.","雨が強く降っていた。それでも、私たちは公園へ行った。"],
+["otherwise","そうでなければ、さもないと","rev","Leave now. [Otherwise], you will miss the bus.","もう出なさい。さもないと、バスに乗り遅れるよ。"],
+["in contrast","対照的に","con","Summer in Hokkaido is cool. [In contrast], summer in Tokyo is very hot.","北海道の夏は涼しい。対照的に、東京の夏はとても暑い。"],
+["by contrast","対照的に","con","My brother is very quiet. [By contrast], my sister talks all the time.","兄はとても無口だ。対照的に、姉はずっとしゃべっている。"],
+["meanwhile","一方、その間に","con","Mom was cooking dinner. [Meanwhile], Dad was cleaning the bath.","母は夕食を作っていた。その間に、父はお風呂を掃除していた。"],
+["in particular","特に","add","I like Japanese food. [In particular], I love sushi.","和食が好きだ。特に、すしが大好きだ。"],
+["likewise","同様に","add","Tom thanked the host. [Likewise], his sister said thank you.","トムは主催者にお礼を言った。同様に、妹もお礼を言った。"],
+["to begin with","まず第一に","add","I can't go. [To begin with], I have no money.","行けないよ。まず第一に、お金がないんだ。"],
+["as a consequence","その結果","res","He didn't sleep enough. [As a consequence], he felt tired all day.","彼は十分に眠らなかった。その結果、一日中疲れていた。"],
+["by doing so","そうすることで","res","She reads English news every day. [By doing so], she learns new words.","彼女は毎日英語のニュースを読んでいる。そうすることで、新しい単語を覚えている。"]
 ];
 const SIGCAT={rev:["逆転","緑"],con:["対比","緑"],add:["追加","黄色"],res:["結果・理由","黄色"],ex:["例","黄色"]};
-const SIG_EXISTING={"as a result":"res","for instance":"ex"};
+const SIG_EXISTING={"as a result":"res","for instance":"ex","similarly":"add"};
 
 // 筆記2 [英文(（　）が空所), 正解, ダミー3つ, どこを見るか]
 const H2=[
@@ -355,7 +379,12 @@ const H2=[
 ["Our class planned to visit the zoo on our school trip. However, the tickets were too expensive. (　), we visited a science museum in the city.","Instead",["For example","In addition","Similarly"],"「動物園は高すぎた」ので、その代わりに「科学館へ」。","私たちのクラスは修学旅行で動物園に行く予定だった。しかし、入場券が高すぎた。その代わりに、市内の科学館を訪れた。"],
 ["Eating breakfast gives you energy for the morning. (　), it helps you focus better in class. Doctors say students should not skip it.","Moreover",["However","Instead","Nevertheless"],"「朝食でエネルギーが出る」に「集中力も上がる」と良い点を追加。","朝食をとると午前中のエネルギーになる。そのうえ、授業に集中しやすくなる。生徒は朝食を抜くべきではないと医師は言う。"],
 ["(　) his older brother, who loves sports, Taro prefers reading books at home.","Unlike",["Because of","In addition to","Instead of"],"「スポーツ好きの兄」と「家で読書が好きな太郎」を比べて違いを言っている。","スポーツ好きの兄とちがって、タロウは家で本を読むほうが好きだ。"],
-["The bridge in our town is over 100 years old and is no longer safe. (　), the city has decided to build a new one next year.","Therefore",["However","For instance","On the other hand"],"「古くて危ない」だから「新しい橋を作る」。原因→結果。","町の橋は100年以上たっていて、もう安全ではない。だから、市は来年新しい橋を作ることに決めた。"]
+["The bridge in our town is over 100 years old and is no longer safe. (　), the city has decided to build a new one next year.","Therefore",["However","For instance","On the other hand"],"「古くて危ない」だから「新しい橋を作る」。原因→結果。","町の橋は100年以上たっていて、もう安全ではない。だから、市は来年新しい橋を作ることに決めた。"],
+["Some farmers in Japan keep ducks in their rice fields. The ducks eat insects and weeds, so the farmers do not need to use chemicals. (　), they can grow rice that is safe and good for the environment.","In this way",["However","For example","Instead"],"「アヒルが虫や草を食べる→薬がいらない」というやり方をまとめて「こうして安全な米ができる」。In this way は筆記2でよく正解になる言葉。","日本には田んぼでアヒルを飼う農家がある。アヒルが虫や雑草を食べるので、農家は農薬を使う必要がない。こうして、安全で環境にやさしい米を育てることができる。"],
+["Cats usually sleep for more than twelve hours a day. (　), horses sleep for only about three hours. They often sleep while standing up.","By contrast",["As a result","For instance","Moreover"],"「猫は12時間以上」と「馬は3時間ほど」を比べている。対比。","猫はふつう1日に12時間以上眠る。対照的に、馬はわずか3時間ほどしか眠らない。馬は立ったまま眠ることも多い。"],
+["Many supermarkets now sell vegetables that are slightly damaged at lower prices. (　), they can reduce the amount of food that is thrown away.","By doing so",["However","For example","On the other hand"],"「少し傷んだ野菜を安く売る」→そうすることで「捨てる食べ物が減る」。方法→結果。","今では多くのスーパーが、少し傷のある野菜を安く売っている。そうすることで、捨てられる食べ物の量を減らせる。"],
+["Smartphones have changed the way people communicate. (　), young people now send short messages instead of making phone calls.","In particular",["Nevertheless","Otherwise","Instead"],"「人々の連絡のしかたが変わった」の中でも、特に「若者」に注目している。","スマホは人々の連絡のしかたを変えた。特に、今の若者は電話をかける代わりに短いメッセージを送る。"],
+["In the past, most people in Japan worked for the same company until they retired. (　), many young workers today change jobs several times.","In contrast",["Therefore","For example","In addition"],"「昔は同じ会社で定年まで」と「今の若者は何度も転職」を比べている。対比。","昔は、日本のほとんどの人が定年まで同じ会社で働いた。対照的に、今の若い働き手の多くは何度か転職する。"]
 ];
 const TIERNAME={1:"過去問の正解",2:"よく出る",3:"動画の頻出",4:"おすすめ",0:"信号ことば"};
 const items=DATA.map(d=>{
@@ -364,6 +393,51 @@ const items=DATA.map(d=>{
 });
 for(const it of items){ if(SIG_EXISTING[it.id]) it.sig=SIG_EXISTING[it.id]; }
 for(const d of SIG){ const m=d[3].match(/\[(.+?)\]/); items.push({id:d[0],en:d[0],ja:d[1],kind:"i",tier:0,sent:d[3],sentJa:d[4],grp:null,ans:m?m[1]:d[0],sig:d[2]}); }
+
+// 英作文で書く語（書き取り用） [英語, 意味, 例文, 訳]
+const WR=[
+["I think that","〜だと思う（意見の書き出し）","[I think that] students should learn about money at school.","生徒は学校でお金について学ぶべきだと思う。"],
+["first of all","まず第一に（理由1つ目）","[First of all], online classes save time.","まず第一に、オンライン授業は時間の節約になる。"],
+["second","第二に（理由2つ目）","[Second], they are cheaper than regular classes.","第二に、通常の授業より安い。"],
+["in addition","さらに","[In addition], people can study anywhere.","さらに、人々はどこでも勉強できる。"],
+["for example","たとえば","[For example], students can watch lessons on the train.","たとえば、生徒は電車の中で授業を見られる。"],
+["however","しかし","[However], some people do not agree with this idea.","しかし、この考えに賛成しない人もいる。"],
+["therefore","したがって","[Therefore], more schools should use tablets.","したがって、もっと多くの学校がタブレットを使うべきだ。"],
+["because","なぜなら、〜なので","I agree [because] it helps the environment.","環境の助けになるので、私は賛成だ。"],
+["on the other hand","一方で","[On the other hand], it can be expensive.","一方で、それは高くつくこともある。"],
+["as a result","その結果","[As a result], people will feel healthier.","その結果、人々はより健康に感じるだろう。"],
+["for these reasons","これらの理由から","[For these reasons], I think it is a good idea.","これらの理由から、それは良い考えだと思う。"],
+["in conclusion","結論として","[In conclusion], I believe companies should do this.","結論として、企業はこれをするべきだと思う。"],
+["important","重要な","It is [important] for young people to read books.","若い人が本を読むことは重要だ。"],
+["necessary","必要な","It is [necessary] to protect old buildings.","古い建物を守ることは必要だ。"],
+["environment","環境","Using fewer plastic bags is good for the [environment].","ビニール袋を減らすことは環境に良い。"],
+["technology","技術","New [technology] makes our lives easier.","新しい技術は私たちの生活を楽にする。"],
+["government","政府","The [government] should support small shops.","政府は小さな店を支援するべきだ。"],
+["society","社会","Volunteers play an important role in [society].","ボランティアは社会で大切な役割を果たしている。"],
+["increase","増える、増やす","The number of foreign visitors will [increase].","外国人観光客の数は増えるだろう。"],
+["reduce","減らす","Working from home can [reduce] traffic.","在宅勤務は交通量を減らせる。"],
+["improve","改善する、向上させる","Exercise can [improve] students' health.","運動は生徒の健康を向上させられる。"],
+["benefit","利点、良い点","One [benefit] of this plan is that it saves money.","この計画の利点の一つは、お金の節約になることだ。"],
+["advantage","利点","There is a big [advantage] to learning a second language.","第二言語を学ぶことには大きな利点がある。"],
+["disadvantage","欠点、不利な点","One [disadvantage] is that it takes a lot of time.","欠点の一つは、多くの時間がかかることだ。"],
+["opportunity","機会","Part-time jobs give students an [opportunity] to learn.","アルバイトは生徒に学ぶ機会を与える。"],
+["experience","経験","Studying abroad is a valuable [experience].","留学は貴重な経験だ。"],
+["communicate","意思疎通する、伝え合う","Smartphones help people [communicate] with each other.","スマホは人々が互いに連絡を取り合うのに役立つ。"],
+["convenient","便利な","Online shopping is very [convenient].","ネットショッピングはとても便利だ。"],
+["expensive","高価な","Living in a big city is [expensive].","大都市での生活はお金がかかる。"],
+["health","健康","Eating breakfast is good for your [health].","朝食をとることは健康に良い。"],
+["safety","安全","Cameras on the streets improve people's [safety].","街の防犯カメラは人々の安全を高める。"],
+["effective","効果的な","Group work is an [effective] way to learn.","グループ活動は効果的な学び方だ。"],
+["popular","人気がある","Electric cars are becoming more [popular].","電気自動車はますます人気になっている。"],
+["possible","可能な","It is [possible] to study online at night.","夜にオンラインで勉強することができる。"],
+["develop","発達させる、伸ばす","Club activities help students [develop] teamwork skills.","部活動は生徒がチームワークの力を伸ばすのに役立つ。"],
+["protect","守る","We should [protect] wild animals.","私たちは野生動物を守るべきだ。"],
+["provide","提供する","Companies should [provide] more paid holidays.","企業はもっと有給休暇を与えるべきだ。"],
+["information","情報","People can get [information] quickly on the internet.","人々はインターネットで素早く情報を得られる。"],
+["skill","技能、技術","Cooking is a useful [skill] for life.","料理は生活に役立つ技能だ。"],
+["public","公共の","There should be more [public] parks in cities.","都市にはもっと公園があるべきだ。"]
+];
+for(const d of WR){ const m=d[2].match(/\[(.+?)\]/); items.push({id:"wr:"+d[0],en:d[0],ja:d[1],kind:"w",tier:-1,sent:d[2],sentJa:d[3],grp:null,ans:m?m[1]:d[0],wr:true}); }
 const byId=Object.fromEntries(items.map(x=>[x.id,x]));
 
 // ---------- storage (best effort) ----------
@@ -421,10 +495,11 @@ function blankSent(it){return esc(it.sent).replace(/\[(.+?)\]/,'<span class="bla
 function filledSent(it){return esc(it.sent).replace(/\[(.+?)\]/,'<b style="color:var(--teal-d)">$1</b>')}
 
 // ---------- state ----------
-let mode="meaning", reviewSub="meaning", queue=[], idx=0, score=0, answered=false, wrongList=[];
+let mode="home", reviewSub="meaning", queue=[], idx=0, score=0, answered=false, wrongList=[];
 function getSel(name){const e=document.querySelector(`input[name=${name}]:checked`);return e?e.value:null}
 function pool(){
   if(mode==="review") return items.filter(x=>review[x.id]);
+  if(mode==="write" && currentStep==="s4") return items.filter(x=>x.wr);
   if(mode==="hikki2") return H2.map((q,i)=>({h2:i}));
   const tv=getSel("tier");
   if(tv==="sig") return items.filter(x=>x.sig);
@@ -450,7 +525,9 @@ function updatePoolInfo(){
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on"); mode=b.dataset.mode;
-  $("#quiz").classList.add("hide");
+  $("#quiz").classList.add("hide"); currentStep=null;
+  if(mode==="home"){ $("#setup").classList.add("hide"); $("#listView").classList.add("hide"); $("#home").classList.remove("hide"); renderHome(); return; }
+  $("#home").classList.add("hide");
   if(mode==="list"){ $("#setup").classList.add("hide"); renderList(); }
   else { $("#listView").classList.add("hide"); $("#setup").classList.remove("hide");
     $("#vocabSet").classList.toggle("hide",mode==="hikki2"||mode==="review"); $("#h2Set").classList.toggle("hide",mode!=="hikki2");
@@ -460,9 +537,11 @@ document.querySelectorAll("#setup input").forEach(i=>i.addEventListener("change"
 
 // ---------- quiz ----------
 $("#startBtn").onclick=()=>{
-  const p=shuffle(pool()); const n=+getSel("num");
+  let p=shuffle(pool()); const n=forcedNum!=null?forcedNum:+getSel("num"); forcedNum=null;
+  if(currentStep==="s4") p=[...p.filter(x=>review[x.id]),...p.filter(x=>!review[x.id])];
   queue=p.slice(0,Math.min(n,p.length)); idx=0; score=0; wrongList=[];
   $("#setup").classList.add("hide"); $("#quiz").classList.remove("hide");
+  if(currentStep==="s1"){ try{localStorage.setItem(todayKey()+"_s1",JSON.stringify(queue.map(x=>x.id)))}catch(e){} }
   render();
 };
 function qMode(){return mode==="review"?reviewSub:mode}
@@ -483,7 +562,7 @@ function render(){
   const it=queue[idx], q=$("#quiz"), m=qMode(), tot=queue.length;
   let h=`<div class="prog"><span>${idx+1} / ${tot}</span><span>正解 ${score}</span></div><div class="bar"><i style="width:${idx/tot*100}%"></i></div>`;
   if(mode==="hikki2"){ renderH2(); return; }
-  h+=`<div><span class="tag">${it.sig&&it.tier===0?"信号ことば":(it.kind==="i"?"熟語":"単語")}</span></div>`;
+  h+=`<div><span class="tag">${it.wr?"英作文で使う語":(it.sig&&it.tier===0?"信号ことば":(it.kind==="i"?"熟語":"単語"))}</span></div>`;
   if(m==="meaning"){
     h+=`<div class="q-word">${esc(it.en)}</div><div style="text-align:center"><button class="speak" id="sp1">🔊 発音</button></div>`;
     h+=`<p class="muted" style="text-align:center;margin:8px 0 0">意味として正しいものは？</p>`;
@@ -499,15 +578,16 @@ function render(){
   }else{
     h+=`<p style="margin:8px 0 4px;font-weight:700">「${esc(it.ja)}」</p><p class="q-sent">${blankSent(it)}</p><p class="q-ja">${esc(it.sentJa)}</p>`;
     h+=`<input class="write" id="wIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに英語で書く">`;
-    h+=`<div class="acts"><button class="btn sub small" id="hintBtn">ヒント（最初の文字）</button><button class="btn" id="chkBtn">答え合わせ</button></div>`;
+    h+=`<div class="acts"><button class="btn sub small" id="hintBtn">もう1文字ヒント</button><button class="btn" id="chkBtn">答え合わせ</button></div>`;
   }
   h+=`<div class="fb" id="fb"></div><div class="acts hide" id="nextWrap"><button class="btn" id="nextBtn">${idx+1<tot?"次へ":"結果を見る"}</button></div>`;
   q.innerHTML=h;
   if(m==="meaning") $("#sp1").onclick=()=>speak(it.en);
   if(m==="write"){
     const inp=$("#wIn"); inp.focus();
-    let hint=0;
-    $("#hintBtn").onclick=()=>{hint=Math.min(hint+1,it.ans.length);inp.placeholder=it.ans.slice(0,hint)+"…";};
+    const mask=k=>it.ans.split("").map((c,i)=>i<k||c===" "||c==="'"?c:"_").join("").replace(/_/g,"_ ").replace(/  /g,"　");
+    let hint=1; inp.placeholder=mask(1)+`（${it.ans.replace(/[ ']/g,"").length}文字）`;
+    $("#hintBtn").onclick=()=>{hint=Math.min(hint+1,it.ans.length);inp.placeholder=mask(hint);};
     $("#chkBtn").onclick=()=>checkWrite(it);
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){ if(!answered) checkWrite(it); else next(); }});
   }else{
@@ -583,27 +663,62 @@ function showResult(){
   if(wrongList.length){
     h+=`<p style="margin-top:16px;font-weight:700">まちがえた語（苦手リストに追加済み）</p><table class="list">${wrongList.map(w=>`<tr><td class="en">${esc(w.en)}</td><td>${esc(w.ja)}</td><td><button class="speak" data-s="${esc(w.en)}">🔊</button></td></tr>`).join("")}</table>`;
   }else h+=`<p style="text-align:center">全問正解！🎉</p>`;
-  h+=`<div class="acts"><button class="btn sub" id="backBtn">設定にもどる</button><button class="btn" id="againBtn">同じ設定でもう一度</button></div>`;
+  if(currentStep){ setDone(currentStep); }
+  h+= currentStep ? `<div class="acts"><button class="btn" id="backBtn">メニューにもどる</button></div>` : `<div class="acts"><button class="btn sub" id="backBtn">設定にもどる</button><button class="btn" id="againBtn">同じ設定でもう一度</button></div>`;
   q.innerHTML=h;
   q.querySelectorAll(".speak").forEach(b=>b.onclick=()=>speak(b.dataset.s));
-  $("#backBtn").onclick=()=>{q.classList.add("hide");$("#setup").classList.remove("hide");updatePoolInfo();};
-  $("#againBtn").onclick=()=>$("#startBtn").onclick();
+  $("#backBtn").onclick=()=>{q.classList.add("hide"); if(currentStep){currentStep=null; mode="home"; $("#home").classList.remove("hide"); renderHome();} else {$("#setup").classList.remove("hide");updatePoolInfo();}};
+  const ag=$("#againBtn"); if(ag) ag.onclick=()=>$("#startBtn").onclick();
+}
+
+// ---------- today menu ----------
+const STEPS=[
+ {key:"s1",title:"単語・熟語",desc:"意味を選ぶ 10問",mode:"meaning",tier:"4",num:10},
+ {key:"s2",title:"信号ことば",desc:"例文に合うものを選ぶ 5問",mode:"sentence",tier:"sig",num:5},
+ {key:"s3",title:"筆記2",desc:"短い英文の空所 3問",mode:"hikki2",num:3},
+ {key:"s4",title:"書き取り",desc:"英作文で使う語を書く 5問",mode:"write",tier:"4",num:5}
+];
+let forcedNum=null, currentStep=null;
+function todayKey(){const d=new Date();return "eiken2tango_done_"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function getDone(){try{return JSON.parse(localStorage.getItem(todayKey())||"{}")}catch(e){return {}}}
+function setDone(k){const d=getDone();d[k]=1;try{localStorage.setItem(todayKey(),JSON.stringify(d))}catch(e){}}
+function renderHome(){
+  const d=getDone();
+  $("#steps").innerHTML=STEPS.map((st,i)=>`<button class="step ${d[st.key]?"done":""}" data-i="${i}"><span class="num">${d[st.key]?"✓":i+1}</span><span><span class="t">${st.title}</span><br><span class="d">${st.desc}</span></span></button>`).join("");
+  $("#steps").querySelectorAll(".step").forEach(b=>b.onclick=()=>runStep(STEPS[+b.dataset.i]));
+  const EXT=[{key:"e1",title:"英語漬け 単語",desc:"上位500語を1日12語ずつ",url:"https://www.eigo-duke.com/tango/eiken2.html"},{key:"e2",title:"英語漬け 熟語",desc:"1〜184番を1日5個ずつ",url:"https://www.eigo-duke.com/tango/eiken2jukugo.html"}];
+  $("#extSteps").innerHTML=EXT.map((st,i)=>`<a class="step ${d[st.key]?"done":""}" style="text-decoration:none;color:inherit" href="${st.url}" target="_blank" rel="noopener" data-k="${st.key}"><span class="num">${d[st.key]?"✓":i+5}</span><span><span class="t">${st.title} ↗</span><br><span class="d">${st.desc}</span></span></a>`).join("");
+  $("#extSteps").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{setDone(a.dataset.k);setTimeout(renderHome,300);}));
+  const ALL=[...STEPS.map(x=>x.key),"e1","e2"];
+  const n=ALL.filter(k=>d[k]).length;
+  $("#doneMsg").textContent=n===ALL.length?"今日のメニュー完了！おつかれさま🎉":`今日は ${n} / ${ALL.length} 完了`;
+}
+function setRadio(name,val){const e=document.querySelector(`input[name=${name}][value="${val}"]`); if(e) e.checked=true;}
+function runStep(st){
+  currentStep=st.key;
+  let m=st.mode;
+  mode=m;
+  if(st.tier) setRadio("tier",st.tier);
+  setRadio("kind","all");
+  forcedNum=st.num;
+  $("#home").classList.add("hide");
+  $("#startBtn").onclick();
 }
 
 // ---------- list ----------
 function renderList(){
   const v=$("#listView"); v.classList.remove("hide");
-  let h=`<div class="row" style="margin-bottom:10px"><label class="chip"><input type="checkbox" class="lt" value="v" checked>単語・熟語</label><label class="chip"><input type="checkbox" class="lt" value="0" checked>信号ことば</label></div><table class="list" id="lt"></table>`;
+  let h=`<div class="row" style="margin-bottom:10px"><label class="chip"><input type="checkbox" class="lt" value="v" checked>単語・熟語</label><label class="chip"><input type="checkbox" class="lt" value="0" checked>信号ことば</label><label class="chip"><input type="checkbox" class="lt" value="w" checked>英作文で使う語</label></div><table class="list" id="lt"></table>`;
   v.innerHTML=h;
   const draw=()=>{
     const on=[...v.querySelectorAll(".lt:checked")].map(x=>x.value);
-    const rows=items.filter(x=>x.tier===0?on.includes("0"):on.includes("v"));
+    const rows=items.filter(x=>x.tier===-1?on.includes("w"):(x.tier===0?on.includes("0"):on.includes("v")));
     $("#lt").innerHTML=rows.map(x=>`<tr><td class="en">${esc(x.en)}${x.sig?" "+sigBadge(x.sig):""}${review[x.id]?' <span class="tag" style="background:var(--ng-l);color:var(--ng)">苦手</span>':""}</td><td>${esc(x.ja)}<div class="muted">${esc(x.sent.replace(/\[|\]/g,""))}</div></td><td><button class="speak" data-s="${esc(x.en)}">🔊</button></td></tr>`).join("");
     $("#lt").querySelectorAll(".speak").forEach(b=>b.onclick=()=>speak(b.dataset.s));
   };
   v.querySelectorAll(".lt").forEach(c=>c.onchange=draw); draw();
 }
-updatePoolInfo();
+updatePoolInfo(); renderHome();
 if(window.speechSynthesis){ fillVoices(); speechSynthesis.onvoiceschanged=fillVoices; }
 $("#voiceSel").onchange=()=>{try{localStorage.setItem("eiken2tango_voice",$("#voiceSel").value)}catch(e){}};
 $("#voiceTest").onclick=()=>speak("Hello! Let's study English together.");
